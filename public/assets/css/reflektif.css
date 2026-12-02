@@ -1,0 +1,586 @@
+:root {
+    --rf-bg: #F5F3E9;
+    --rf-surface: #FCFAF4;
+    --rf-surface-soft: #FAF9F3;
+    --rf-surface-muted: #ECEAD9;
+    --rf-border: #E8E4D5;
+    --rf-olive: #838F00;
+    --rf-olive-dark: #667000;
+    --rf-btn-primary: #BEC570;
+    --rf-btn-primary-hover: #AEB95D;
+    --rf-olive-soft: #DADEAC;
+    --rf-text: #2D2D2D;
+    --rf-muted: #666459;
+    --rf-subtle: #8F8D7F;
+    --rf-danger-bg: #FFF4F2;
+    --rf-danger-border: #E7B8B4;
+    --rf-danger-text: #8F1D14;
+}
+
+html,
+body {
+    background-color: var(--rf-bg);
+    color: var(--rf-text);
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+}
+
+a {
+    color: var(--rf-olive);
+}
+
+a:hover {
+    color: var(--rf-olive-dark);
+}
+
+.rf-container {
+    max-width: 1440px;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+}
+
+@media (min-width: 768px) {
+    .rf-container {
+        padding-left: 4rem;
+        padding-right: 4rem;
+    }
+}
+
+.rf-brand {
+    color: var(--rf-olive);
+    font-size: 1.375rem;
+    font-weight: 700;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.rf-brand:hover {
+    color: var(--rf-olive);
+}
+
+.rf-navbar {
+    background-color: var(--rf-bg);
+    border-bottom: 1px solid var(--rf-border);
+    min-height: 5rem;
+}
+
+.rf-nav-link {
+    position: relative;
+    display: inline-block;
+    padding: 0.35rem 0;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--rf-text);
+    text-decoration: none;
+    transition: color 0.15s ease;
+}
+
+.rf-nav-link:hover {
+    color: var(--rf-olive);
+}
+
+.rf-nav-link.active {
+    color: var(--rf-olive);
+    font-weight: 600;
+}
+
+.rf-nav-link.active::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -2px;
+    width: 1rem;
+    height: 2px;
+    border-radius: 9999px;
+    background-color: var(--rf-olive);
+}
+
+.rf-tab-link {
+    position: relative;
+    display: inline-block;
+    padding: 0.5rem 0;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--rf-text);
+    text-decoration: none;
+    transition: color 0.15s ease;
+}
+
+.rf-tab-link:hover {
+    color: var(--rf-olive);
+}
+
+.rf-tab-link.active {
+    color: var(--rf-olive);
+    font-weight: 700;
+}
+
+.rf-tab-link.active::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    width: 1.5rem;
+    height: 2px;
+    border-radius: 9999px;
+    background-color: var(--rf-olive);
+}
+
+.rf-card {
+    background-color: var(--rf-surface);
+    border: 1px solid var(--rf-border);
+    border-radius: 12px;
+}
+
+.rf-card-soft {
+    background-color: var(--rf-surface-soft);
+    border: 1px solid var(--rf-border);
+    border-radius: 12px;
+}
+
+.rf-card-hover {
+    transition: border-color 0.15s ease;
+}
+
+.rf-card-hover:hover {
+    border-color: var(--rf-btn-primary);
+}
+
+.rf-btn-primary {
+    background-color: var(--rf-btn-primary);
+    color: var(--rf-text);
+    border: 1px solid var(--rf-text);
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.875rem;
+    padding: 0.55rem 1.25rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.rf-btn-primary:hover {
+    background-color: var(--rf-btn-primary-hover);
+    color: var(--rf-text);
+}
+
+.rf-btn-secondary {
+    background-color: var(--rf-surface);
+    color: var(--rf-text);
+    border: 1px solid var(--rf-text);
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.875rem;
+    padding: 0.55rem 1.25rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.rf-btn-secondary:hover {
+    background-color: var(--rf-surface-soft);
+    color: var(--rf-text);
+}
+
+.rf-btn-outline-olive {
+    background-color: var(--rf-surface-soft);
+    color: var(--rf-olive);
+    border: 1px solid var(--rf-olive);
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.875rem;
+    padding: 0.5rem 1rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.rf-btn-outline-olive:hover {
+    background-color: rgba(218, 222, 172, 0.35);
+    color: var(--rf-olive-dark);
+}
+
+.rf-btn-danger {
+    background-color: var(--rf-danger-bg);
+    color: var(--rf-danger-text);
+    border: 1px solid #C84B3E;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.875rem;
+    padding: 0.55rem 1.15rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.rf-btn-danger:hover {
+    background-color: #FDE7E4;
+    color: var(--rf-danger-text);
+}
+
+.rf-tag {
+    display: inline-block;
+    background-color: var(--rf-olive-soft);
+    color: var(--rf-text);
+    border-radius: 6px;
+    padding: 0.25rem 0.65rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.rf-tag:hover {
+    background-color: var(--rf-btn-primary);
+    color: var(--rf-text);
+}
+
+.rf-badge-neutral {
+    display: inline-block;
+    background-color: var(--rf-surface-muted);
+    color: var(--rf-muted);
+    border: 1px solid var(--rf-border);
+    border-radius: 6px;
+    padding: 0.2rem 0.6rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.rf-badge-olive {
+    display: inline-block;
+    background-color: var(--rf-olive-soft);
+    color: var(--rf-text);
+    border-radius: 6px;
+    padding: 0.2rem 0.6rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.rf-badge-danger {
+    display: inline-block;
+    background-color: var(--rf-danger-bg);
+    color: var(--rf-danger-text);
+    border: 1px solid var(--rf-danger-border);
+    border-radius: 6px;
+    padding: 0.2rem 0.6rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.rf-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    overflow: hidden;
+    background-color: var(--rf-olive-soft);
+    color: var(--rf-text);
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.rf-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.rf-sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.625rem 0.875rem;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--rf-text);
+    text-decoration: none;
+    border-left: 3px solid transparent;
+}
+
+.rf-sidebar-link:hover {
+    background-color: rgba(218, 222, 172, 0.35);
+    color: var(--rf-text);
+}
+
+.rf-sidebar-link.active {
+    background-color: var(--rf-olive-soft);
+    color: var(--rf-olive);
+    font-weight: 700;
+    border-left-color: var(--rf-olive);
+}
+
+.rf-input {
+    background-color: var(--rf-surface);
+    border: 1px solid var(--rf-border);
+    border-radius: 8px;
+    color: var(--rf-text);
+    font-size: 0.875rem;
+    padding: 0.55rem 0.85rem;
+}
+
+.rf-input:focus {
+    background-color: var(--rf-surface);
+    border-color: var(--rf-olive);
+    color: var(--rf-text);
+    box-shadow: 0 0 0 0.15rem rgba(131, 143, 0, 0.18);
+}
+
+.rf-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--rf-muted);
+    letter-spacing: 0.03em;
+    margin-bottom: 0.4rem;
+    display: block;
+}
+
+.rf-text-muted {
+    color: var(--rf-muted);
+}
+
+.rf-text-subtle {
+    color: var(--rf-subtle);
+}
+
+.rf-text-olive {
+    color: var(--rf-olive);
+}
+
+.rf-border-divider {
+    border-color: var(--rf-border) !important;
+}
+
+@media (min-width: 768px) {
+    .border-md-top-0 {
+        border-top: 0 !important;
+    }
+
+    .border-start-md {
+        border-left: 1px solid var(--rf-border) !important;
+    }
+}
+
+@media (min-width: 992px) {
+    .border-start-lg {
+        border-left: 1px solid var(--rf-border) !important;
+    }
+}
+
+.rf-alert-success {
+    background-color: var(--rf-surface);
+    border: 1px solid #C6CE7A;
+    border-radius: 10px;
+    color: var(--rf-text);
+    padding: 0.85rem 1.1rem;
+}
+
+.rf-alert-danger {
+    background-color: var(--rf-danger-bg);
+    border: 1px solid var(--rf-danger-border);
+    border-radius: 10px;
+    color: var(--rf-danger-text);
+    padding: 0.85rem 1.1rem;
+}
+
+.rf-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1055;
+    background-color: rgba(0, 0, 0, 0.42);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+}
+
+.rf-modal-dialog {
+    background-color: var(--rf-surface-soft);
+    border: 1px solid var(--rf-border);
+    border-radius: 14px;
+    width: 100%;
+    max-width: 34rem;
+    max-height: 92vh;
+    overflow-y: auto;
+    padding: 1.5rem;
+    box-shadow: 0 20px 35px rgba(0, 0, 0, 0.16);
+}
+
+.rf-energy-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.5rem;
+    padding: 0.35rem 0.65rem;
+    border-radius: 6px;
+    background-color: var(--rf-olive);
+    color: #FFFFFF;
+    font-weight: 700;
+    font-size: 0.875rem;
+}
+
+.rf-energy-btn {
+    border: 1px solid var(--rf-border);
+    background-color: var(--rf-surface-soft);
+    color: var(--rf-text);
+    border-radius: 6px;
+    min-width: 2.35rem;
+    height: 2.15rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.rf-energy-btn.active {
+    background-color: var(--rf-btn-primary);
+    border-color: var(--rf-olive);
+    font-weight: 700;
+}
+
+/* Harmonisasi DataTables dengan Bootstrap 5 & palet Reflektif */
+div.dt-container .dt-input,
+div.dt-container select.form-select,
+div.dt-container input.form-control {
+    background-color: var(--rf-surface) !important;
+    border: 1px solid var(--rf-border) !important;
+    border-radius: 8px !important;
+    color: var(--rf-text) !important;
+}
+
+.rf-table thead th {
+    background-color: var(--rf-surface-soft) !important;
+    color: var(--rf-muted) !important;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 1px solid var(--rf-border) !important;
+}
+
+.rf-table tbody td {
+    background-color: var(--rf-surface) !important;
+    color: var(--rf-text) !important;
+    border-bottom: 1px solid var(--rf-border) !important;
+    vertical-align: middle;
+}
+
+.page-link {
+    background-color: var(--rf-surface);
+    border-color: var(--rf-border);
+    color: var(--rf-text);
+}
+
+.page-item.active .page-link {
+    background-color: var(--rf-btn-primary);
+    border-color: var(--rf-text);
+    color: var(--rf-text);
+    font-weight: 600;
+}
+
+/* Rich Text WYSIWYG Editor & Tampilan Baca Jurnal */
+.rf-rich-editor {
+    min-height: 17rem;
+    outline: none;
+    color: var(--rf-text);
+    font-size: 1rem;
+    line-height: 1.75;
+    word-break: break-word;
+    cursor: text;
+}
+
+.rf-rich-editor:empty::before {
+    content: attr(data-placeholder);
+    color: var(--rf-subtle);
+    pointer-events: none;
+}
+
+.rf-rich-editor h1,
+.rf-rich-content h1 {
+    font-size: 1.65rem;
+    font-weight: 700;
+    line-height: 1.3;
+    margin-top: 1.15rem;
+    margin-bottom: 0.6rem;
+    color: var(--rf-text);
+}
+
+.rf-rich-editor h2,
+.rf-rich-content h2 {
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1.35;
+    margin-top: 1rem;
+    margin-bottom: 0.5rem;
+    color: var(--rf-text);
+}
+
+.rf-rich-editor h3,
+.rf-rich-content h3 {
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.4;
+    margin-top: 0.85rem;
+    margin-bottom: 0.45rem;
+    color: var(--rf-text);
+}
+
+.rf-rich-editor p,
+.rf-rich-content p {
+    margin-bottom: 0.85rem;
+}
+
+.rf-rich-editor p:last-child,
+.rf-rich-content p:last-child {
+    margin-bottom: 0;
+}
+
+.rf-rich-editor ul,
+.rf-rich-editor ol,
+.rf-rich-content ul,
+.rf-rich-content ol {
+    padding-left: 1.5rem;
+    margin-bottom: 0.85rem;
+}
+
+.rf-rich-editor blockquote,
+.rf-rich-content blockquote {
+    border-left: 3px solid var(--rf-olive);
+    padding: 0.35rem 0 0.35rem 1rem;
+    margin: 0.75rem 0;
+    color: var(--rf-muted);
+    background-color: var(--rf-surface-soft);
+    border-radius: 0 8px 8px 0;
+}
+
+.rf-rich-toolbar .rf-format-btn {
+    color: var(--rf-text);
+    border-radius: 6px;
+    padding: 0.25rem 0.55rem;
+    font-size: 0.85rem;
+    line-height: 1.2;
+}
+
+.rf-rich-toolbar .rf-format-btn:hover {
+    background-color: var(--rf-surface-muted);
+}
+
+.rf-rich-toolbar .rf-format-btn.active {
+    background-color: var(--rf-olive-soft);
+    color: var(--rf-olive-dark);
+}

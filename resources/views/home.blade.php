@@ -1,280 +1,102 @@
-@extends('layouts.app')
+@extends('layout.app')
 
-@section('title', 'Beranda')
-
-@push('styles')
-    <link rel="stylesheet" href="{{ asset('assets/guest/globals.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/guest/style.css') }}">
-@endpush
+@section('title', 'Reflektif — Ruang Tenang untuk Menulis & Merefleksikan Jurnal')
 
 @section('content')
-    <div class="beranda-guest">
+    @auth
+        <x-member-navbar />
+    @else
+        <x-navbar />
+    @endauth
 
-        <main class="dashboard-wrapper">
-
-            {{-- Hero --}}
-            <section class="hero-section" aria-labelledby="hero-title">
-
-                <h1 class="text-wrapper-5" id="hero-title">
-                    Reflektif
-                </h1>
-
-                <p class="p">
-                    Ruang tenang untuk menulis, merefleksikan, dan berbagi jurnal.
-                    Mulai langkah pertama merapikan pikiran Anda dalam kesunyian yang bermakna.
-                </p>
-
-                <div class="CTA-group">
-
-                    <a class="primary-button" href="#">
-                        <span class="text-wrapper-6">
-                            Mulai Menulis
-                        </span>
+    <main class="rf-container py-5">
+        {{-- Hero Section --}}
+        <section class="mx-auto text-center py-4 py-md-5" style="max-width: 680px;" aria-labelledby="hero-title">
+            <h1 id="hero-title" class="display-4 fw-bold mb-3">Reflektif</h1>
+            <p class="rf-text-muted fs-5 lh-base mb-4">
+                Ruang tenang untuk menulis, merefleksikan, dan berbagi jurnal. Mulai langkah pertama merapikan
+                pikiran Anda dalam kesunyian yang bermakna.
+            </p>
+            <div class="d-flex flex-wrap justify-content-center gap-3">
+                @auth
+                    <a href="{{ auth()->user()->hasRole('member') ? route('journals.create') : route('dashboard') }}"
+                        class="rf-btn-primary px-4 py-2.5">
+                        Mulai Menulis
                     </a>
-
-                    <a class="secondary-button" href="#public-garden">
-                        <span class="text-wrapper-6">
-                            Jelajahi Public Garden
-                        </span>
+                @else
+                    <a href="{{ route('register') }}" class="rf-btn-primary px-4 py-2.5">
+                        Mulai Menulis
                     </a>
+                @endauth
+                <a href="{{ route('public-garden') }}" class="rf-btn-secondary px-4 py-2.5">
+                    Jelajahi Public Garden
+                </a>
+            </div>
+        </section>
 
-                </div>
+        <hr class="my-5 rf-border-divider opacity-100">
 
-            </section>
+        {{-- Jurnal Publik Terbaru --}}
+        <section id="public-garden" aria-labelledby="recent-title">
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <h2 id="recent-title" class="h4 fw-bold mb-0">Jurnal Publik Terbaru</h2>
+                <a href="{{ route('public-garden') }}" class="small fw-semibold rf-text-olive text-decoration-none">
+                    Lihat Semua
+                </a>
+            </div>
 
+            <div class="row g-4">
+                @forelse ($recentJournals ?? collect() as $journal)
+                    <div class="col-12 col-md-4">
+                        <article class="rf-card rf-card-hover p-4 h-100 d-flex flex-column justify-content-between">
+                            <div>
+                                <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+                                    <a href="{{ route('profil-penulis-guest', ['username' => $journal->user->username]) }}"
+                                        class="d-flex align-items-center gap-2 text-decoration-none text-dark text-truncate">
+                                        <x-user-avatar :user="$journal->user" :size="28" font-size="0.75rem" :decorative="true" />
+                                        <span class="small fw-semibold text-truncate">{{ $journal->user->name }}</span>
+                                    </a>
+                                    <time class="rf-text-subtle flex-shrink-0" style="font-size: 0.75rem;"
+                                        datetime="{{ ($journal->published_at ?? $journal->created_at)?->toDateString() }}">
+                                        {{ ($journal->published_at ?? $journal->created_at)?->translatedFormat('d M Y') }}
+                                    </time>
+                                </div>
 
-            {{-- Divider --}}
-            <img class="line" src="{{ asset('assets/guest/img/line.svg') }}" alt="" aria-hidden="true">
+                                <h3 class="h5 fw-bold lh-sm mb-2">
+                                    <a href="{{ route('public-garden.show', $journal) }}"
+                                        class="text-decoration-none text-dark">
+                                        {{ $journal->title }}
+                                    </a>
+                                </h3>
 
-
-            {{-- Public Journal --}}
-            <section class="recent-section" id="public-garden" aria-labelledby="recent-title">
-
-                <div class="div-2">
-
-                    <h2 class="text-wrapper-7" id="recent-title">
-                        Jurnal Publik Terbaru
-                    </h2>
-
-                    <a class="text-wrapper-8" href="{{ route('garden.index') }}">
-                        Lihat Semua
-                    </a>
-
-                </div>
-
-
-                <div class="recent-grid">
-
-                    {{-- Journal 1 --}}
-                    <article class="journal-card">
-
-                        <header class="div-2">
-
-                            <div class="author-area">
-
-                                <img class="img" src="{{ asset('assets/guest/img/rectangle.png') }}"
-                                    alt="Foto profil Kirananda">
-
-                                <span class="text-wrapper-9">
-                                    Kirananda
-                                </span>
-
+                                <p class="rf-text-muted small lh-base mb-0">
+                                    {{ \App\Support\JournalContent::excerpt($journal->content_encrypted, 140) }}
+                                </p>
                             </div>
 
-                            <time class="text-wrapper-10" datetime="2026-09-25">
-                                25 Sep 2026
-                            </time>
-
-                        </header>
-
-
-                        <div class="card-body">
-
-                            <h3 class="text-wrapper-11">
-                                Membaca Filosofi Teras di Pagi Hari
-                            </h3>
-
-                            <p class="text-wrapper-12">
-                                Konsep dikotomi kendali benar-benar memberikan ruang lega
-                                di pikiran saya. Menyadari bahwa ekspektasi dosen atau nilai
-                                ujian berada di luar kendali langsung saya membebaskan saya
-                                untuk fokus pada apa yang bisa saya usahakan.
-                            </p>
-
+                            @if ($journal->tags->isNotEmpty())
+                                <div class="d-flex flex-wrap gap-2 mt-4">
+                                    @foreach ($journal->tags->take(3) as $tag)
+                                        <a href="{{ route('public-garden', ['tag' => $tag->name]) }}" class="rf-tag">
+                                            #{{ $tag->name }}
+                                        </a>
+                                    @endforeach
+                                </div>
+                            @endif
+                        </article>
+                    </div>
+                @empty
+                    <div class="col-12">
+                        <div class="rf-card p-5 text-center rf-text-muted small">
+                            Belum ada jurnal publik yang dibagikan di Public Garden.
                         </div>
+                    </div>
+                @endforelse
+            </div>
+        </section>
+    </main>
 
-
-                        <div class="tags" aria-label="Tag jurnal">
-
-                            <span class="tag">
-                                <span class="text-wrapper-13">
-                                    #stoikisme
-                                </span>
-                            </span>
-
-                            <span class="tag">
-                                <span class="text-wrapper-13">
-                                    #buku
-                                </span>
-                            </span>
-
-                            <span class="tag">
-                                <span class="text-wrapper-13">
-                                    #pagi
-                                </span>
-                            </span>
-
-                        </div>
-
-                    </article>
-
-
-                    {{-- Journal 2 --}}
-                    <article class="journal-card">
-
-                        <header class="div-2">
-
-                            <div class="author-area">
-
-                                <img class="img" src="{{ asset('assets/guest/img/rectangle-2.png') }}"
-                                    alt="Foto profil Nisa Ramadhani">
-
-                                <span class="text-wrapper-9">
-                                    Nisa Ramadhani
-                                </span>
-
-                            </div>
-
-                            <time class="text-wrapper-10" datetime="2026-09-24">
-                                24 Sep 2026
-                            </time>
-
-                        </header>
-
-
-                        <div class="card-body">
-
-                            <h3 class="text-wrapper-11">
-                                Menemukan Kedamaian dalam Rutinitas Menyeduh Kopi
-                            </h3>
-
-                            <p class="text-wrapper-12">
-                                Ada meditasi tersendiri saat memperhatikan air panas
-                                mengalir perlahan di atas bubuk kopi. Aroma yang menguar,
-                                tetesan yang lambat, mengajari saya arti dari hadir
-                                seutuhnya di momen sekarang ini.
-                            </p>
-
-                        </div>
-
-
-                        <div class="tags" aria-label="Tag jurnal">
-
-                            <span class="tag">
-                                <span class="text-wrapper-13">
-                                    #mindfulness
-                                </span>
-                            </span>
-
-                            <span class="tag">
-                                <span class="text-wrapper-13">
-                                    #kopi
-                                </span>
-                            </span>
-
-                            <span class="tag">
-                                <span class="text-wrapper-13">
-                                    #hobi
-                                </span>
-                            </span>
-
-                        </div>
-
-                    </article>
-
-
-                    {{-- Journal 3 --}}
-                    <article class="journal-card">
-
-                        <header class="div-2">
-
-                            <div class="author-area">
-
-                                <img class="img" src="{{ asset('assets/guest/img/image.png') }}"
-                                    alt="Foto profil Albertus Pandu W.">
-
-                                <span class="text-wrapper-9">
-                                    Albertus Pandu W.
-                                </span>
-
-                            </div>
-
-                            <time class="text-wrapper-10" datetime="2026-09-22">
-                                22 Sep 2026
-                            </time>
-
-                        </header>
-
-
-                        <div class="card-body">
-
-                            <h3 class="text-wrapper-11">
-                                Satu Tahun Belajar Desain UI/UX secara Otodidak
-                            </h3>
-
-                            <p class="text-wrapper-12">
-                                Bermula dari coretan iseng, lalu memberanikan diri membuka
-                                Figma setiap malam setelah pulang kerja. Konsistensi kecil
-                                30 menit sehari ternyata menghasilkan portofolio pertama saya.
-                            </p>
-
-                        </div>
-
-
-                        <div class="tags" aria-label="Tag jurnal">
-
-                            <span class="tag">
-                                <span class="text-wrapper-13">
-                                    #desain
-                                </span>
-                            </span>
-
-                            <span class="tag">
-                                <span class="text-wrapper-13">
-                                    #otodidak
-                                </span>
-                            </span>
-
-                            <span class="tag">
-                                <span class="text-wrapper-13">
-                                    #karir
-                                </span>
-                            </span>
-
-                        </div>
-
-                    </article>
-
-                </div>
-
-            </section>
-
-
-            {{-- CTA Footer Banner --}}
-            <aside class="footer-banner" aria-labelledby="footer-title">
-
-                <p class="text-wrapper-14" id="footer-title">
-                    Bergabung dengan komunitas penulis reflektif
-                </p>
-
-                <p class="text-wrapper-15">
-                    Tulis jurnal harian secara privat atau bagikan hangat
-                    di Public Garden secara gratis.
-                </p>
-
-            </aside>
-
-        </main>
-
-    </div>
+    @guest
+        <x-footer />
+    @endguest
 @endsection

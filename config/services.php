@@ -35,4 +35,20 @@ return [
         ],
     ],
 
+    'ai' => [
+        'endpoint' => env('AI_PROVIDER_ENDPOINT'),
+        'api_key' => env('AI_PROVIDER_API_KEY'),
+        'model' => env('AI_PROVIDER_MODEL'),
+    ],
+
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect' => env('GOOGLE_REDIRECT_URI'),
+        'auth_url' => env('GOOGLE_AUTH_URL', 'https://accounts.google.com/o/oauth2/v2/auth'),
+        'token_url' => env('GOOGLE_TOKEN_URL', 'https://oauth2.googleapis.com/token'),
+        'userinfo_url' => env('GOOGLE_USERINFO_URL', 'https://openidconnect.googleapis.com/v1/userinfo'),
+        'calendar_url' => env('GOOGLE_CALENDAR_API_URL', 'https://www.googleapis.com/calendar/v3'),
+    ],
+
 ];

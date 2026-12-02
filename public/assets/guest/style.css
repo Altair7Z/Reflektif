@@ -7,6 +7,143 @@
     background-color: #f5f3e9;
 }
 
+.beranda-guest .navbar {
+    display: flex;
+    height: 80px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0px 64px;
+    position: relative;
+    align-self: stretch;
+    width: 100%;
+    background-color: #f5f3e9;
+    border-bottom-width: 1px;
+    border-bottom-style: solid;
+    border-color: #e8e4d5;
+}
+
+.beranda-guest .nav-left {
+    gap: 48px;
+    display: inline-flex;
+    align-items: center;
+    position: relative;
+    flex: 0 0 auto;
+}
+
+.beranda-guest .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    position: relative;
+    flex: 0 0 auto;
+}
+
+.beranda-guest .text-wrapper {
+    width: fit-content;
+    font-family: "Plus Jakarta Sans-Bold", Helvetica;
+    font-weight: 700;
+    color: #838f00;
+    font-size: 22px;
+    letter-spacing: -0.11px;
+    position: relative;
+    margin-top: -1px;
+    line-height: normal;
+}
+
+.beranda-guest .links {
+    display: inline-flex;
+    align-items: center;
+    gap: 32px;
+    position: relative;
+    flex: 0 0 auto;
+}
+
+.beranda-guest .frame {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 4px;
+    position: relative;
+    flex: 0 0 auto;
+}
+
+.beranda-guest .div {
+    position: relative;
+    width: fit-content;
+    margin-top: -1px;
+    font-family: "Plus Jakarta Sans-SemiBold", Helvetica;
+    font-weight: 600;
+    color: #838f00;
+    font-size: 15px;
+    letter-spacing: 0;
+    line-height: normal;
+}
+
+.beranda-guest .rectangle {
+    position: relative;
+    width: 16px;
+    height: 2px;
+    background-color: #838f00;
+    border-radius: 1px;
+}
+
+.beranda-guest .text-wrapper-2 {
+    position: relative;
+    width: fit-content;
+    margin-top: -1px;
+    font-family: "Plus Jakarta Sans-Medium", Helvetica;
+    font-weight: 500;
+    color: #2d2d2d;
+    font-size: 15px;
+    letter-spacing: 0;
+    line-height: normal;
+}
+
+.beranda-guest .nav-right {
+    gap: 24px;
+    display: inline-flex;
+    align-items: center;
+    position: relative;
+    flex: 0 0 auto;
+}
+
+.beranda-guest .text-wrapper-3 {
+    position: relative;
+    width: fit-content;
+    font-family: "Plus Jakarta Sans-SemiBold", Helvetica;
+    font-weight: 600;
+    color: #838f00;
+    font-size: 15px;
+    letter-spacing: 0;
+    line-height: normal;
+}
+
+.beranda-guest .daftar-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 20px;
+    position: relative;
+    flex: 0 0 auto;
+    background-color: #bec570;
+    border-radius: 6px;
+    border: 1px solid;
+    border-color: #2d2d2d;
+}
+
+.beranda-guest .text-wrapper-4 {
+    position: relative;
+    width: fit-content;
+    margin-top: -1px;
+    font-family: "Plus Jakarta Sans-SemiBold", Helvetica;
+    font-weight: 600;
+    color: #2d2d2d;
+    font-size: 14px;
+    letter-spacing: 0;
+    line-height: normal;
+}
+
 .beranda-guest .dashboard-wrapper {
     display: flex;
     flex-direction: column;
@@ -32,7 +169,7 @@
 
 .beranda-guest .text-wrapper-5 {
     align-self: stretch;
-    font-family: "Plus Jakarta Sans", sans-serif;
+    font-family: "Plus Jakarta Sans-ExtraBold", Helvetica;
     font-weight: 800;
     color: #2d2d2d;
     font-size: 56px;
@@ -46,7 +183,7 @@
 .beranda-guest .p {
     position: relative;
     align-self: stretch;
-    font-family: "Plus Jakarta Sans", sans-serif;
+    font-family: "Plus Jakarta Sans-Regular", Helvetica;
     font-weight: 400;
     color: #8f8d7f;
     font-size: 20px;
@@ -77,6 +214,18 @@
     border-color: #2d2d2d;
 }
 
+.beranda-guest .text-wrapper-6 {
+    position: relative;
+    width: fit-content;
+    margin-top: -1px;
+    font-family: "Plus Jakarta Sans-SemiBold", Helvetica;
+    font-weight: 600;
+    color: #2d2d2d;
+    font-size: 16px;
+    letter-spacing: 0;
+    line-height: normal;
+}
+
 .beranda-guest .secondary-button {
     display: inline-flex;
     align-items: center;
@@ -87,18 +236,6 @@
     border-radius: 6px;
     border: 1px solid;
     border-color: #2d2d2d;
-}
-
-.beranda-guest .text-wrapper-6 {
-    position: relative;
-    width: fit-content;
-    margin-top: -1px;
-    font-family: "Plus Jakarta Sans", sans-serif;
-    font-weight: 600;
-    color: #2d2d2d;
-    font-size: 16px;
-    letter-spacing: 0;
-    line-height: normal;
 }
 
 .beranda-guest .line {
@@ -134,7 +271,7 @@
     position: relative;
     width: fit-content;
     margin-top: -1px;
-    font-family: "Plus Jakarta Sans", sans-serif;
+    font-family: "Plus Jakarta Sans-Bold", Helvetica;
     font-weight: 700;
     color: #2d2d2d;
     font-size: 24px;
@@ -145,7 +282,7 @@
 .beranda-guest .text-wrapper-8 {
     position: relative;
     width: fit-content;
-    font-family: "Plus Jakarta Sans", sans-serif;
+    font-family: "Plus Jakarta Sans-SemiBold", Helvetica;
     font-weight: 600;
     color: #838f00;
     font-size: 14px;
@@ -196,7 +333,7 @@
 .beranda-guest .text-wrapper-9 {
     position: relative;
     width: fit-content;
-    font-family: "Plus Jakarta Sans", sans-serif;
+    font-family: "Plus Jakarta Sans-SemiBold", Helvetica;
     font-weight: 600;
     color: #2d2d2d;
     font-size: 14px;
@@ -207,7 +344,7 @@
 .beranda-guest .text-wrapper-10 {
     position: relative;
     width: fit-content;
-    font-family: "Plus Jakarta Sans", sans-serif;
+    font-family: "Plus Jakarta Sans-Regular", Helvetica;
     font-weight: 400;
     color: #8f8d7f;
     font-size: 13px;
@@ -230,7 +367,7 @@
     position: relative;
     align-self: stretch;
     margin-top: -1px;
-    font-family: "Plus Jakarta Sans", sans-serif;
+    font-family: "Plus Jakarta Sans-Bold", Helvetica;
     font-weight: 700;
     color: #2d2d2d;
     font-size: 18px;
@@ -241,7 +378,7 @@
 .beranda-guest .text-wrapper-12 {
     position: relative;
     align-self: stretch;
-    font-family: "Plus Jakarta Sans", sans-serif;
+    font-family: "Plus Jakarta Sans-Regular", Helvetica;
     font-weight: 400;
     color: #666459;
     font-size: 14px;
@@ -279,7 +416,7 @@
     position: relative;
     width: fit-content;
     margin-top: -1px;
-    font-family: "Plus Jakarta Sans", sans-serif;
+    font-family: "Plus Jakarta Sans-Medium", Helvetica;
     font-weight: 500;
     color: #2d2d2d;
     font-size: 13px;
@@ -308,7 +445,7 @@
     position: relative;
     align-self: stretch;
     margin-top: -1px;
-    font-family: "Plus Jakarta Sans", sans-serif;
+    font-family: "Plus Jakarta Sans-SemiBold", Helvetica;
     font-weight: 600;
     color: #2d2d2d;
     font-size: 18px;
@@ -320,7 +457,7 @@
 .beranda-guest .text-wrapper-15 {
     position: relative;
     align-self: stretch;
-    font-family: "Plus Jakarta Sans", sans-serif;
+    font-family: "Plus Jakarta Sans-Regular", Helvetica;
     font-weight: 400;
     color: #8f8d7f;
     font-size: 14px;
@@ -329,21 +466,34 @@
     line-height: normal;
 }
 
-
-/* =========================
-   Interactive States
-   ========================= */
-
 .beranda-guest a {
     color: inherit;
 }
 
+.beranda-guest .brand,
+.beranda-guest .div,
+.beranda-guest .text-wrapper-2,
+.beranda-guest .text-wrapper-3,
+.beranda-guest .daftar-button,
 .beranda-guest .primary-button,
 .beranda-guest .secondary-button,
 .beranda-guest .text-wrapper-8 {
     cursor: pointer;
 }
 
+.beranda-guest .brand:focus-visible,
+.beranda-guest .div:focus-visible,
+.beranda-guest .text-wrapper-2:focus-visible,
+.beranda-guest .text-wrapper-3:focus-visible,
+.beranda-guest .daftar-button:focus-visible,
+.beranda-guest .primary-button:focus-visible,
+.beranda-guest .secondary-button:focus-visible,
+.beranda-guest .text-wrapper-8:focus-visible {
+    outline: 2px solid #4a90e2;
+    outline-offset: 3px;
+}
+
+.beranda-guest .daftar-button:hover,
 .beranda-guest .primary-button:hover {
     background-color: #c8cf82;
 }
@@ -352,19 +502,12 @@
     background-color: #ebe8dc;
 }
 
-.beranda-guest .primary-button:focus-visible,
-.beranda-guest .secondary-button:focus-visible,
-.beranda-guest .text-wrapper-8:focus-visible {
-    outline: 2px solid #4a90e2;
-    outline-offset: 3px;
-}
-
-
-/* =========================
-   Responsive
-   ========================= */
-
 @media (max-width: 900px) {
+    .beranda-guest .navbar {
+        padding-right: 32px;
+        padding-left: 32px;
+    }
+
     .beranda-guest .dashboard-wrapper {
         padding-right: 64px;
         padding-left: 64px;
@@ -376,6 +519,26 @@
 }
 
 @media (max-width: 700px) {
+    .beranda-guest .navbar {
+        height: auto;
+        min-height: 80px;
+        gap: 20px;
+        padding-top: 16px;
+        padding-bottom: 16px;
+    }
+
+    .beranda-guest .nav-left {
+        gap: 24px;
+    }
+
+    .beranda-guest .links {
+        gap: 16px;
+    }
+
+    .beranda-guest .nav-right {
+        gap: 12px;
+    }
+
     .beranda-guest .dashboard-wrapper {
         gap: 40px;
         padding: 56px 24px;
@@ -405,6 +568,21 @@
 }
 
 @media (max-width: 480px) {
+    .beranda-guest .navbar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .beranda-guest .nav-left,
+    .beranda-guest .nav-right {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .beranda-guest .nav-left {
+        align-items: center;
+    }
+
     .beranda-guest .CTA-group {
         width: 100%;
         flex-direction: column;

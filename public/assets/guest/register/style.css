@@ -1,0 +1,589 @@
+.register {
+  display: flex;
+  flex-direction: column;
+  height: 1024px;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  background-color: #f5f3e9;
+}
+
+.register .card-container {
+  flex-direction: column;
+  width: 480px;
+  align-items: flex-start;
+  gap: 28px;
+  padding: 48px;
+  background-color: #fcfaf4;
+  border-radius: 8px;
+  border: 1px solid;
+  border-color: #e8e4d5;
+  box-shadow: 0px 8px 24px #838f0008;
+  display: flex;
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.register .card-header {
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  align-self: stretch;
+  width: 100%;
+  display: flex;
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.register .brand-logo {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.register .text-wrapper {
+  position: relative;
+  width: fit-content;
+  margin-top: -1px;
+  font-family: "Plus Jakarta Sans-ExtraBold", Helvetica;
+  font-weight: 800;
+  color: #838f00;
+  font-size: 28px;
+  letter-spacing: -0.22px;
+  line-height: normal;
+}
+
+.register .underline {
+  position: relative;
+  width: 24px;
+  height: 2px;
+  background-color: #838f00;
+  border-radius: 1px;
+}
+
+.register .div {
+  position: relative;
+  align-self: stretch;
+  font-family: "Plus Jakarta Sans-Bold", Helvetica;
+  font-weight: 700;
+  color: #2d2d2d;
+  font-size: 22px;
+  text-align: center;
+  letter-spacing: -0.11px;
+  line-height: normal;
+}
+
+.register .form-group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  position: relative;
+  align-self: stretch;
+  width: 100%;
+  flex: 0 0 auto;
+}
+
+.register .div-2 {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  position: relative;
+  align-self: stretch;
+  width: 100%;
+  flex: 0 0 auto;
+}
+
+.register .text-wrapper-2 {
+  position: relative;
+  width: fit-content;
+  margin-top: -1px;
+  font-family: "Plus Jakarta Sans-SemiBold", Helvetica;
+  font-weight: 600;
+  color: #2d2d2d;
+  font-size: 13px;
+  letter-spacing: 0.07px;
+  line-height: normal;
+}
+
+.register .input-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 12px 16px;
+  position: relative;
+  align-self: stretch;
+  width: 100%;
+  flex: 0 0 auto;
+  background-color: #ffffff;
+  border-radius: 6px;
+  border: 1px solid;
+  border-color: #e8e4d5;
+}
+
+.register .text-wrapper-3 {
+  position: relative;
+  flex: 1;
+  margin-top: -1px;
+  font-family: "Plus Jakarta Sans-Regular", Helvetica;
+  font-weight: 400;
+  color: #8f8d7f;
+  font-size: 14px;
+  letter-spacing: 0;
+  line-height: normal;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+}
+
+.register .input-container-2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  position: relative;
+  align-self: stretch;
+  width: 100%;
+  flex: 0 0 auto;
+  background-color: #ffffff;
+  border-radius: 6px;
+  border: 1px solid;
+  border-color: #e8e4d5;
+}
+
+.register .eye {
+  position: relative;
+  width: 16px;
+  height: 16px;
+}
+
+.register .vector {
+  position: absolute;
+  width: 97.92%;
+  height: 85.41%;
+  top: 14.59%;
+  left: 2.08%;
+}
+
+.register .actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  position: relative;
+  align-self: stretch;
+  width: 100%;
+  flex: 0 0 auto;
+}
+
+.register .primary-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 24px;
+  position: relative;
+  align-self: stretch;
+  width: 100%;
+  flex: 0 0 auto;
+  background-color: #bec570;
+  border-radius: 6px;
+  border: 1px solid;
+  border-color: #2d2d2d;
+}
+
+.register .text-wrapper-4 {
+  position: relative;
+  width: fit-content;
+  margin-top: -1px;
+  font-family: "Plus Jakarta Sans-Bold", Helvetica;
+  font-weight: 700;
+  color: #2d2d2d;
+  font-size: 14px;
+  letter-spacing: 0;
+  line-height: normal;
+}
+
+.register .divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: relative;
+  align-self: stretch;
+  width: 100%;
+  flex: 0 0 auto;
+}
+
+.register .line {
+  position: relative;
+  flex: 1;
+  flex-grow: 1;
+  height: 1px;
+  object-fit: cover;
+}
+
+.register .text-wrapper-5 {
+  position: relative;
+  width: fit-content;
+  margin-top: -1px;
+  font-family: "Plus Jakarta Sans-Medium", Helvetica;
+  font-weight: 500;
+  color: #8f8d7f;
+  font-size: 12px;
+  letter-spacing: 0;
+  line-height: normal;
+}
+
+.register .card-footer {
+  align-items: flex-start;
+  justify-content: center;
+  gap: 4px;
+  align-self: stretch;
+  width: 100%;
+  display: flex;
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.register .text-wrapper-6 {
+  position: relative;
+  width: fit-content;
+  margin-top: -1px;
+  font-family: "Plus Jakarta Sans-Regular", Helvetica;
+  font-weight: 400;
+  color: #8f8d7f;
+  font-size: 14px;
+  letter-spacing: 0;
+  line-height: normal;
+}
+
+.register .text-wrapper-7 {
+  position: relative;
+  width: fit-content;
+  margin-top: -1px;
+  font-family: "Plus Jakarta Sans-SemiBold", Helvetica;
+  font-weight: 600;
+  color: #838f00;
+  font-size: 14px;
+  letter-spacing: 0;
+  line-height: normal;
+}
+.register {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  background-color: #f5f3e9;
+}
+
+.register .card-container {
+  flex-direction: column;
+  width: min(480px, calc(100% - 32px));
+  align-items: flex-start;
+  gap: 28px;
+  padding: 48px;
+  background-color: #fcfaf4;
+  border-radius: 8px;
+  border: 1px solid;
+  border-color: #e8e4d5;
+  box-shadow: 0px 8px 24px #838f0008;
+  display: flex;
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.register .card-header {
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  align-self: stretch;
+  width: 100%;
+  display: flex;
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.register .brand-logo {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.register .text-wrapper {
+  position: relative;
+  width: fit-content;
+  margin-top: -1px;
+  font-family: "Plus Jakarta Sans-ExtraBold", Helvetica;
+  font-weight: 800;
+  color: #838f00;
+  font-size: 28px;
+  letter-spacing: -0.22px;
+  line-height: normal;
+}
+
+.register .underline {
+  position: relative;
+  width: 24px;
+  height: 2px;
+  background-color: #838f00;
+  border-radius: 1px;
+}
+
+.register .div {
+  position: relative;
+  align-self: stretch;
+  font-family: "Plus Jakarta Sans-Bold", Helvetica;
+  font-weight: 700;
+  color: #2d2d2d;
+  font-size: 22px;
+  text-align: center;
+  letter-spacing: -0.11px;
+  line-height: normal;
+}
+
+.register .form-group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  position: relative;
+  align-self: stretch;
+  width: 100%;
+  flex: 0 0 auto;
+}
+
+.register .div-2 {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  position: relative;
+  align-self: stretch;
+  width: 100%;
+  flex: 0 0 auto;
+}
+
+.register .text-wrapper-2 {
+  position: relative;
+  width: fit-content;
+  margin-top: -1px;
+  font-family: "Plus Jakarta Sans-SemiBold", Helvetica;
+  font-weight: 600;
+  color: #2d2d2d;
+  font-size: 13px;
+  letter-spacing: 0.07px;
+  line-height: normal;
+}
+
+.register .input-container,
+.register .input-container-2 {
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+  position: relative;
+  align-self: stretch;
+  width: 100%;
+  min-width: 0;
+  flex: 0 0 auto;
+  background-color: #ffffff;
+  border-radius: 6px;
+  border: 1px solid;
+  border-color: #e8e4d5;
+}
+
+.register .input-container {
+  justify-content: space-around;
+}
+
+.register .input-container-2 {
+  justify-content: space-between;
+}
+
+.register .text-wrapper-3 {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  height: auto;
+  margin: -1px 0 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-family: "Plus Jakarta Sans-Regular", Helvetica;
+  font-weight: 400;
+  color: #8f8d7f;
+  font-size: 14px;
+  letter-spacing: 0;
+  line-height: normal;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.register .text-wrapper-3::placeholder {
+  color: #8f8d7f;
+  opacity: 1;
+}
+
+.register .input-container:focus-within,
+.register .input-container-2:focus-within {
+  border-color: #838f00;
+}
+
+.register .eye {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.register .eye:focus-visible,
+.register .primary-button:focus-visible,
+.register a:focus-visible {
+  outline: 2px solid #4a90e2;
+  outline-offset: 2px;
+}
+
+.register .vector {
+  position: absolute;
+  width: 97.92%;
+  height: 85.41%;
+  top: 14.59%;
+  left: 2.08%;
+  pointer-events: none;
+}
+
+.register .actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  position: relative;
+  align-self: stretch;
+  width: 100%;
+  flex: 0 0 auto;
+}
+
+.register .primary-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 24px;
+  position: relative;
+  align-self: stretch;
+  width: 100%;
+  min-height: 42px;
+  flex: 0 0 auto;
+  background-color: #bec570;
+  border-radius: 6px;
+  border: 1px solid;
+  border-color: #2d2d2d;
+  color: #2d2d2d;
+  cursor: pointer;
+}
+
+.register .primary-button:hover {
+  background-color: #b5bd65;
+}
+
+.register .text-wrapper-4 {
+  position: relative;
+  width: fit-content;
+  margin-top: -1px;
+  font-family: "Plus Jakarta Sans-Bold", Helvetica;
+  font-weight: 700;
+  color: #2d2d2d;
+  font-size: 14px;
+  letter-spacing: 0;
+  line-height: normal;
+}
+
+.register .divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: relative;
+  align-self: stretch;
+  width: 100%;
+  flex: 0 0 auto;
+}
+
+.register .line {
+  position: relative;
+  flex: 1;
+  flex-grow: 1;
+  height: 1px;
+  object-fit: cover;
+}
+
+.register .text-wrapper-5 {
+  position: relative;
+  width: fit-content;
+  margin-top: -1px;
+  font-family: "Plus Jakarta Sans-Medium", Helvetica;
+  font-weight: 500;
+  color: #8f8d7f;
+  font-size: 12px;
+  letter-spacing: 0;
+  line-height: normal;
+}
+
+.register .card-footer {
+  align-items: flex-start;
+  justify-content: center;
+  gap: 4px;
+  align-self: stretch;
+  width: 100%;
+  display: flex;
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.register .text-wrapper-6 {
+  position: relative;
+  width: fit-content;
+  margin-top: -1px;
+  font-family: "Plus Jakarta Sans-Regular", Helvetica;
+  font-weight: 400;
+  color: #8f8d7f;
+  font-size: 14px;
+  letter-spacing: 0;
+  line-height: normal;
+}
+
+.register .text-wrapper-7 {
+  position: relative;
+  width: fit-content;
+  margin-top: -1px;
+  font-family: "Plus Jakarta Sans-SemiBold", Helvetica;
+  font-weight: 600;
+  color: #838f00;
+  font-size: 14px;
+  letter-spacing: 0;
+  line-height: normal;
+}
+
+@media (max-width: 560px) {
+  .register .card-container {
+    padding: 32px 24px;
+  }
+}

@@ -1,22 +1,48 @@
 @import url("https://cdnjs.cloudflare.com/ajax/libs/meyer-reset/2.0/reset.min.css");
-
 * {
-    -webkit-font-smoothing: antialiased;
-    box-sizing: border-box;
+  -webkit-font-smoothing: antialiased;
+  box-sizing: border-box;
 }
-
 html,
 body {
-    margin: 0;
-    min-height: 100%;
+  margin: 0px;
+  min-height: 100%;
 }
-
-/* Generic focus style */
+/* a blue color as a generic focus style */
 button:focus-visible {
-    outline: 2px solid #4a90e2 !important;
-    outline: -webkit-focus-ring-color auto 5px !important;
+  outline: 2px solid #4a90e2 !important;
+  outline: -webkit-focus-ring-color auto 5px !important;
 }
-
 a {
-    text-decoration: none;
+  text-decoration: none;
+}
+/* @FONTWARNING[{"type": "restricted", "family": "Plus Jakarta Sans-Bold", "weight": "700", "style": "normal", "allowsCrossOrigin": false}] */
+
+@font-face {
+  font-family: "Plus Jakarta Sans-Bold";
+  src: local("Plus Jakarta Sans-Bold");
+}
+/* @FONTWARNING[{"type": "restricted", "family": "Plus Jakarta Sans-SemiBold", "weight": "600", "style": "normal", "allowsCrossOrigin": false}] */
+
+@font-face {
+  font-family: "Plus Jakarta Sans-SemiBold";
+  src: local("Plus Jakarta Sans-SemiBold");
+}
+/* @FONTWARNING[{"type": "restricted", "family": "Plus Jakarta Sans-Medium", "weight": "500", "style": "normal", "allowsCrossOrigin": false}] */
+
+@font-face {
+  font-family: "Plus Jakarta Sans-Medium";
+  src: local("Plus Jakarta Sans-Medium");
+}
+/* @FONTWARNING[{"type": "restricted", "family": "Plus Jakarta Sans-ExtraBold", "weight": "800", "style": "normal", "allowsCrossOrigin": false}] */
+
+@font-face {
+  font-family: "Plus Jakarta Sans-ExtraBold";
+  src: local("Plus Jakarta Sans-ExtraBold");
+}
+/* @FONTWARNING[{"type": "restricted", "family": "Plus Jakarta Sans-Regular", "weight": "400", "style": "normal", "allowsCrossOrigin": false}] */
+
+@font-face {
+  font-family: "Plus Jakarta Sans-Regular";
+  src: local("Plus Jakarta Sans-Regular");
 }

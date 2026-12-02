@@ -5,6 +5,11 @@
 .env.production
 .phpactor.json
 .phpunit.result.cache
+/.agents/
+/AGENTS.md
+/CLAUDE.md
+/boost.json
+/mini-gramedia.zip
 /.codex
 /.cursor/
 /.idea
