@@ -27,7 +27,7 @@
                 <a href="{{ route('public-garden') }}" class="rf-text-muted text-decoration-none">Public Garden</a>
             @endif
             <span>/</span>
-            <span class="fw-semibold rf-text-olive" aria-current="page">{{ $journalEntry->title }}</span>
+            <span class="fw-semibold rf-text-olive rf-wrap-anywhere" aria-current="page">{{ $journalEntry->title }}</span>
         </nav>
 
         @if (session('success'))
@@ -51,7 +51,7 @@
 
         <div class="row g-5">
             {{-- Kolom Konten Utama --}}
-            <article class="col-12 col-xl-8">
+            <article class="col-12 col-xl-8 min-w-0">
                 <header class="border-bottom rf-border-divider pb-4 mb-4">
                     <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-3">
                         <div class="d-flex align-items-center gap-3">
@@ -66,6 +66,10 @@
 
                         @if ($isOwner)
                             <div class="d-flex flex-wrap gap-2">
+                                <a href="{{ route('journals.export-pdf', $journalEntry) }}" class="rf-btn-secondary">
+                                    <i class="fa-regular fa-file-pdf" aria-hidden="true"></i>
+                                    <span>Ekspor PDF</span>
+                                </a>
                                 @if ($journalEntry->status !== 'archived')
                                     <a href="{{ route('journals.edit', $journalEntry) }}" class="rf-btn-secondary">
                                         Edit Jurnal
@@ -101,7 +105,7 @@
                         @endif
                     </div>
 
-                    <h1 class="h2 fw-bold mb-3">{{ $journalEntry->title }}</h1>
+                    <h1 class="h2 fw-bold mb-3 rf-wrap-anywhere">{{ $journalEntry->title }}</h1>
 
                     @if ($journalEntry->tags->isNotEmpty())
                         <div class="d-flex flex-wrap gap-2">
@@ -163,19 +167,29 @@
                                         </div>
                                     </div>
 
-                                    @if (! $isOwner && $journalEntry->status === 'published' && $journalEntry->moderation_status === 'visible')
-                                        <button type="button"
-                                            onclick="openReportModalFromBtn(this)"
-                                            data-report-type="comment"
-                                            data-report-id="{{ $comment->id }}"
-                                            data-report-title="{{ 'Komentar oleh ' . $comment->user->name }}"
-                                            data-report-meta="{{ \Illuminate\Support\Str::limit($comment->body, 100) }}"
-                                            class="btn btn-link p-0 text-decoration-none small fw-semibold text-dark">
-                                            Laporkan
-                                        </button>
-                                    @endif
+                                    <div class="d-flex align-items-center gap-3 small">
+                                        @can('update', $comment)
+                                            <button type="button" onclick="toggleEditComment({{ $comment->id }})"
+                                                class="btn btn-link p-0 text-decoration-none small fw-semibold rf-text-olive">
+                                                Edit
+                                            </button>
+                                        @endcan
+
+                                        @if (! $isOwner && $journalEntry->status === 'published' && $journalEntry->moderation_status === 'visible')
+                                            <button type="button"
+                                                onclick="openReportModalFromBtn(this)"
+                                                data-report-type="comment"
+                                                data-report-id="{{ $comment->id }}"
+                                                data-report-title="{{ 'Komentar oleh ' . $comment->user->name }}"
+                                                data-report-meta="{{ \Illuminate\Support\Str::limit($comment->body, 100) }}"
+                                                class="btn btn-link p-0 text-decoration-none small fw-semibold text-dark">
+                                                Laporkan
+                                            </button>
+                                        @endif
+                                    </div>
                                 </div>
-                                <p class="small rf-text-muted lh-base mb-0" style="white-space: pre-line;">{{ $comment->body }}</p>
+                                <p class="small rf-text-muted lh-base mb-0 rf-wrap-anywhere" style="white-space: pre-line;">{{ $comment->body }}</p>
+                                <x-comment-edit-form :comment="$comment" />
                             </article>
                         @empty
                             <div class="rf-card p-4 rf-text-muted small">Belum ada komentar.</div>
@@ -282,7 +296,7 @@
                                                 &middot; Energy {{ $followup->energy_score > 0 ? '+' . $followup->energy_score : $followup->energy_score }}
                                             @endif
                                         </div>
-                                        <p class="small mb-1" style="white-space: pre-line;">{{ $followup->body }}</p>
+                                        <p class="small mb-1 rf-wrap-anywhere" style="white-space: pre-line;">{{ $followup->body }}</p>
                                         <p class="rf-text-subtle mb-0" style="font-size: 0.72rem;">
                                             Jurnal dan skor asli tidak diubah.
                                         </p>
@@ -298,7 +312,7 @@
 
             {{-- Sidebar Kanan --}}
             <aside class="col-12 col-xl-4">
-                <div class="border-start-lg ps-lg-4 d-flex flex-column gap-4">
+                <div class="border-start-lg ps-lg-4 d-flex flex-column gap-4 min-w-0">
                     <section aria-labelledby="author-energy-heading">
                         <h2 id="author-energy-heading" class="h6 fw-bold mb-2">Energy Score Jurnal</h2>
                         <div class="rf-card p-4">
@@ -326,24 +340,17 @@
                                 </a>
                             </div>
 
-                            <div class="d-flex flex-column gap-3">
+                            <div class="d-flex flex-column gap-3 min-w-0">
                                 @forelse ($socraticInteractions->take(2) as $interaction)
-                                    <div class="rf-card p-3">
-                                        @if ($interaction->question)
-                                            <p class="small fw-bold rf-text-olive mb-2">
-                                                &ldquo;{{ $interaction->question }}&rdquo;
-                                            </p>
-                                        @endif
-                                        <p class="small rf-text-muted lh-base mb-0" style="white-space: pre-line;">{{ $interaction->response }}</p>
-                                    </div>
+                                    <x-ai-interaction-dropdown :interaction="$interaction" :open="$loop->first" variant="compact" />
                                 @empty
-                                    <div class="rf-card p-3 small rf-text-muted">
+                                    <div class="rf-card rf-ai-card p-3 small rf-text-muted">
                                         Belum ada interaksi AI Socratic untuk jurnal ini.
                                     </div>
                                 @endforelse
 
                                 @if ($journalEntry->status !== 'archived')
-                                    <form class="rf-card p-3"
+                                    <form class="rf-card rf-ai-card p-3"
                                         action="{{ route('journals.ai-interactions.store', $journalEntry) }}" method="POST">
                                         @csrf
                                         <input type="hidden" name="socratic_form" value="1">
@@ -389,13 +396,15 @@
                                     <p class="rf-text-muted small mb-2">
                                         Jurnal diubah setelah ringkasan terakhir dibuat. Ringkasan sebelumnya mungkin tidak lagi sesuai.
                                     </p>
-                                    <div class="rf-card-soft p-3 small mb-3">
+                                    <div class="rf-card-soft rf-ai-card p-3 small mb-3">
                                         <div class="rf-text-subtle mb-1">Ringkasan sebelumnya</div>
-                                        <div style="white-space: pre-line;">{{ $latestRecap->response }}</div>
+                                        <div class="rf-ai-content lh-base">{!! \App\Support\AiOutputFormatter::toSafeHtml($latestRecap->response) !!}</div>
                                     </div>
                                 @elseif ($latestRecap)
                                     <h2 id="recall-heading" class="h6 fw-bold mb-1">Ringkasan Journal Recall</h2>
-                                    <div class="rf-card-soft p-3 small mb-3" style="white-space: pre-line;">{{ $latestRecap->response }}</div>
+                                    <div class="rf-card-soft rf-ai-card p-3 small mb-3">
+                                        <div class="rf-ai-content lh-base">{!! \App\Support\AiOutputFormatter::toSafeHtml($latestRecap->response) !!}</div>
+                                    </div>
                                 @else
                                     <h2 id="recall-heading" class="h6 fw-bold mb-1">Journal Recall</h2>
                                     <p class="rf-text-muted small mb-3">
@@ -450,6 +459,12 @@
 
 @push('scripts')
     <script>
+        function toggleEditComment(id) {
+            const form = document.getElementById('edit-comment-form-' + id);
+            if (!form) return;
+            form.style.display = form.style.display === 'none' ? 'block' : 'none';
+        }
+
         (function() {
             const energyInput = document.getElementById('followup-energy');
             const energyLabel = document.getElementById('followup-energy-label');

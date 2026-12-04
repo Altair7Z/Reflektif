@@ -4,28 +4,29 @@ namespace App\Policies;
 
 use App\Models\ReflectionGoal;
 use App\Models\User;
+use App\Services\AccountStatusService;
 
 class ReflectionGoalPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $this->canAccessMemberAccount($user);
+        return AccountStatusService::allowsMemberAccess($user);
     }
 
     public function view(User $user, ReflectionGoal $reflectionGoal): bool
     {
-        return $this->canAccessMemberAccount($user)
+        return AccountStatusService::allowsMemberAccess($user)
             && $reflectionGoal->user_id === $user->id;
     }
 
     public function create(User $user): bool
     {
-        return $this->canAccessMemberAccount($user);
+        return AccountStatusService::allowsMemberAccess($user);
     }
 
     public function update(User $user, ReflectionGoal $reflectionGoal): bool
     {
-        return $this->canAccessMemberAccount($user)
+        return AccountStatusService::allowsMemberAccess($user)
             && $reflectionGoal->user_id === $user->id;
     }
 
@@ -48,17 +49,5 @@ class ReflectionGoalPolicy
     public function forceDelete(User $user, ReflectionGoal $reflectionGoal): bool
     {
         return false;
-    }
-
-    private function canAccessMemberAccount(User $user): bool
-    {
-        if (in_array($user->account_status, ['banned', 'suspended'], true)
-            || ($user->account_status !== null && ! in_array($user->account_status, ['active', 'restricted'], true))) {
-            return false;
-        }
-
-        $user->loadMissing('roles');
-
-        return $user->hasRole('member');
     }
 }

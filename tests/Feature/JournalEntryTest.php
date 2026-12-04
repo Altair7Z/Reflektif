@@ -691,11 +691,52 @@ class JournalEntryTest extends TestCase
         $owner = $this->createMember('wysiwyg_owner');
 
         $createPage = $this->actingAs($owner)->get(route('journals.create'))->assertOk();
+        $createPage->assertSee('https://cdnjs.cloudflare.com/ajax/libs/quill/2.0.3/quill.snow.min.css', false);
+        $createPage->assertSee('https://cdnjs.cloudflare.com/ajax/libs/quill/2.0.3/quill.min.js', false);
+        $createPage->assertSee('class="rf-quill-wrap"', false);
         $createPage->assertSee('id="journal-rich-editor"', false);
-        $createPage->assertSee('contenteditable="true"', false);
-        $createPage->assertSee('data-rich-cmd="bold"', false);
-        $createPage->assertSee('data-rich-block="H1"', false);
+        $createPage->assertSee('id="journal-top-meta-section"', false);
+        $createPage->assertSee('id="journal-bottom-editor-section"', false);
+        $createPage->assertSee('hasRevealedEditor: false', false);
+        $createPage->assertSee('function injectPromptQuestionToQuill', false);
+        $createPage->assertSee('clipboard.convert', false);
+        $createPage->assertSee('id="journal-tags-goals-bar"', false);
+        $createPage->assertSee('id="guided-reflection-card"', false);
+        $createPage->assertDontSee('id="prompt-writing-question-box"', false);
+        $createPage->assertSee('data-bs-toggle="dropdown"', false);
+        $createPage->assertSee('Energy Score adalah skala pencatat kondisi energi', false);
+        $createPage->assertDontSee('contenteditable="true"', false);
+        $createPage->assertDontSee('data-rich-cmd="bold"', false);
         $createPage->assertSee('id="tag-manual-input"', false);
+
+        // Create awal: area tulis & metadata disembunyikan sebelum pilihan refleksi diklik
+        $html = $createPage->getContent();
+        $this->assertMatchesRegularExpression('/id="journal-top-meta-section"[^>]*style="display: none;"/', $html);
+        $this->assertMatchesRegularExpression('/id="journal-bottom-editor-section"[^>]*style="display: none;"/', $html);
+
+        // Pastikan urutan layout: Tag+Tujuan -> Card Refleksi Terpadu -> Area Tulis -> Aksi Save/Publish
+        $tagsGoalsPos = strpos($html, 'id="journal-tags-goals-bar"');
+        $guidedCardPos = strpos($html, 'id="guided-reflection-card"');
+        $writeAreaPos = strpos($html, 'id="journal-write-area"');
+        $saveBtnPos = strpos($html, 'name="status" value="draft"');
+        $this->assertNotFalse($tagsGoalsPos);
+        $this->assertNotFalse($guidedCardPos);
+        $this->assertNotFalse($writeAreaPos);
+        $this->assertNotFalse($saveBtnPos);
+        $this->assertLessThan($guidedCardPos, $tagsGoalsPos);
+        $this->assertLessThan($writeAreaPos, $guidedCardPos);
+        $this->assertLessThan($saveBtnPos, $writeAreaPos);
+
+        // Struktur DOM Quill 2 (<ol><li data-list="bullet"> + span.ql-ui) tetap disterilkan menjadi <ul> semantik aman
+        $quillDomHtml = '<ol>'
+            .'<li data-list="bullet"><span class="ql-ui" contenteditable="false">*</span>Poin <strong>Quill</strong></li>'
+            .'<li data-list="ordered"><span class="ql-ui" contenteditable="false">1.</span>Urutan <s>lama</s></li>'
+            .'</ol>';
+        $sanitizedQuill = JournalContent::sanitize($quillDomHtml);
+        $this->assertStringContainsString('<ul><li>Poin <strong>Quill</strong></li></ul>', $sanitizedQuill);
+        $this->assertStringContainsString('<ol><li>Urutan <s>lama</s></li></ol>', $sanitizedQuill);
+        $this->assertStringNotContainsString('ql-ui', $sanitizedQuill);
+        $this->assertStringNotContainsString('data-list', $sanitizedQuill);
 
         // Konten HTML kosong (hanya tag kosong) wajib ditolak sebagai required
         $this->actingAs($owner)
@@ -755,6 +796,13 @@ class JournalEntryTest extends TestCase
         $excerpt = JournalContent::excerpt($entry->content_encrypted, 100);
         $this->assertStringNotContainsString('<h1>', $excerpt);
         $this->assertStringContainsString('Judul Besar', $excerpt);
+
+        // Mode Edit tidak boleh menyembunyikan area tulis maupun metadata awal
+        $editPage = $this->actingAs($owner)->get(route('journals.edit', $entry))->assertOk();
+        $editPage->assertSee('hasRevealedEditor: true', false);
+        $editHtml = $editPage->getContent();
+        $this->assertDoesNotMatchRegularExpression('/id="journal-top-meta-section"[^>]*style="display: none;"/', $editHtml);
+        $this->assertDoesNotMatchRegularExpression('/id="journal-bottom-editor-section"[^>]*style="display: none;"/', $editHtml);
     }
 
     public function test_member_can_write_manual_tags_while_blocked_inactive_tags_remain_rejected(): void
@@ -814,5 +862,48 @@ class JournalEntryTest extends TestCase
             ->assertRedirect(route('journals.show', $entry));
 
         $this->assertSame(['refleksi-diri'], $entry->fresh()->tags()->pluck('name')->all());
+    }
+
+    public function test_saved_journal_normalizes_nbsp_and_renders_overflow_guards(): void
+    {
+        $owner = $this->createMember('overflow_guard_owner');
+
+        // Konten HTML yang hanya berisi non-breaking space wajib ditolak sebagai kosong
+        $this->actingAs($owner)
+            ->from(route('journals.create'))
+            ->post(route('journals.store'), [
+                'title' => 'Hanya NBSP',
+                'content' => "<p>&nbsp;\u{00A0}</p>",
+                'status' => 'draft',
+                'visibility' => 'private',
+            ])
+            ->assertRedirect(route('journals.create'))
+            ->assertSessionHasErrors('content');
+
+        $longToken = str_repeat('a', 180);
+        $this->actingAs($owner)
+            ->post(route('journals.store'), [
+                'title' => 'Judul_'.$longToken,
+                'content' => "<p>Paragraf&nbsp;panjang\u{00A0}dengan {$longToken}</p>",
+                'status' => 'published',
+                'visibility' => 'public',
+            ])
+            ->assertRedirect();
+
+        $entry = JournalEntry::where('user_id', $owner->id)->firstOrFail();
+
+        $this->assertStringNotContainsString("\u{00A0}", $entry->content_encrypted);
+        $this->assertStringNotContainsString('&nbsp;', $entry->content_encrypted);
+        $this->assertStringContainsString('<p>Paragraf panjang dengan '.$longToken.'</p>', $entry->content_encrypted);
+
+        $detail = $this->actingAs($owner)->get(route('journals.show', $entry))->assertOk();
+        $detail->assertSee('col-12 col-xl-8 min-w-0', false);
+        $detail->assertSee('rf-rich-content', false);
+        $detail->assertSee('rf-wrap-anywhere', false);
+
+        $publicDetail = $this->get(route('public-garden.show', $entry))->assertOk();
+        $publicDetail->assertSee('col-12 col-lg-8 min-w-0', false);
+        $publicDetail->assertSee('rf-rich-content', false);
+        $publicDetail->assertSee('rf-wrap-anywhere', false);
     }
 }

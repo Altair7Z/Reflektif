@@ -41,7 +41,7 @@
 
         <div class="row g-5">
             {{-- Konten Jurnal & Komentar --}}
-            <article class="col-12 col-lg-8">
+            <article class="col-12 col-lg-8 min-w-0">
                 <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
                     <a href="{{ route('profil-penulis-guest', ['username' => $author->username]) }}"
                         class="d-flex align-items-center gap-3 text-decoration-none text-dark">
@@ -58,7 +58,7 @@
                     </span>
                 </div>
 
-                <h1 class="h2 fw-bold lh-sm mb-3">{{ $journalEntry->title }}</h1>
+                <h1 class="h2 fw-bold lh-sm mb-3 rf-wrap-anywhere">{{ $journalEntry->title }}</h1>
 
                 @if ($journalEntry->tags->isNotEmpty())
                     <div class="d-flex flex-wrap gap-2 mb-4">
@@ -96,12 +96,12 @@
 
                                     @auth
                                         <div class="d-flex align-items-center gap-3 small">
-                                            @if (auth()->id() === $comment->user_id)
+                                            @can('update', $comment)
                                                 <button type="button" onclick="toggleEditComment({{ $comment->id }})"
                                                     class="btn btn-link p-0 text-decoration-none small fw-semibold rf-text-olive">
                                                     Edit
                                                 </button>
-                                            @endif
+                                            @endcan
                                             @if (auth()->user()->hasRole('member'))
                                                 <button type="button"
                                                     onclick="openReportModalFromBtn(this)"
@@ -117,23 +117,10 @@
                                     @endauth
                                 </div>
 
-                                <p class="small lh-base mb-0" style="white-space: pre-line;">{{ $comment->body }}</p>
+                                <p class="small lh-base mb-0 rf-wrap-anywhere" style="white-space: pre-line;">{{ $comment->body }}</p>
 
                                 @auth
-                                    @if (auth()->id() === $comment->user_id)
-                                        <form id="edit-comment-form-{{ $comment->id }}"
-                                            action="{{ route('comments.update', $comment) }}" method="POST"
-                                            style="display: none;" class="mt-3 pt-3 border-top rf-border-divider">
-                                            @csrf
-                                            @method('PUT')
-                                            <textarea name="body" rows="2" required class="form-control rf-input mb-2">{{ $comment->body }}</textarea>
-                                            <div class="d-flex justify-content-end gap-2">
-                                                <button type="button" onclick="toggleEditComment({{ $comment->id }})"
-                                                    class="rf-btn-secondary py-1 px-3 small">Batal</button>
-                                                <button type="submit" class="rf-btn-primary py-1 px-3 small">Simpan</button>
-                                            </div>
-                                        </form>
-                                    @endif
+                                    <x-comment-edit-form :comment="$comment" />
                                 @endauth
                             </div>
                         @empty
@@ -155,9 +142,11 @@
                                     class="form-control border-0 bg-transparent shadow-none p-0 small">
                                 <button type="submit" class="rf-btn-primary py-1 px-3 small flex-shrink-0">Kirim</button>
                             </form>
-                            @error('body')
-                                <div class="text-danger small mt-2">{{ $message }}</div>
-                            @enderror
+                            @if (! old('comment_edit_id'))
+                                @error('body')
+                                    <div class="text-danger small mt-2">{{ $message }}</div>
+                                @enderror
+                            @endif
                         @endif
                     @else
                         <div class="mt-4 p-4 text-center rounded-3 border rf-border-divider"

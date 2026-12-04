@@ -26,6 +26,10 @@
     {{-- DataTables Bootstrap 5 CDN --}}
     <link rel="stylesheet" href="https://cdn.datatables.net/2.1.8/css/dataTables.bootstrap5.min.css">
 
+    {{-- Quill 2.0.3 Snow Theme CDN --}}
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/quill/2.0.3/quill.snow.min.css"
+        crossorigin="anonymous" referrerpolicy="no-referrer">
+
     {{-- CSS Native Reflektif --}}
     <link rel="stylesheet" href="{{ asset('assets/css/reflektif.css') }}">
 
@@ -44,10 +48,12 @@
         integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous">
     </script>
 
-    {{-- DataTables & Chart.js CDN --}}
+    {{-- DataTables, Chart.js & Quill 2.0.3 CDN --}}
     <script src="https://cdn.datatables.net/2.1.8/js/dataTables.min.js"></script>
     <script src="https://cdn.datatables.net/2.1.8/js/dataTables.bootstrap5.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/quill/2.0.3/quill.min.js"
+        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 
     @stack('scripts')
 

@@ -68,7 +68,7 @@ class AdminTagController extends Controller
             'is_active' => array_key_exists('is_active', $validated) ? (bool) $validated['is_active'] : true,
         ]);
 
-        return to_route('admin.tags.index')
+        return redirect()->route('admin.tags.index')
             ->with('success', 'Tag berhasil ditambahkan.');
     }
 
@@ -99,7 +99,7 @@ class AdminTagController extends Controller
             $tag->update($validated);
         }
 
-        return to_route('admin.tags.index')
+        return redirect()->route('admin.tags.index')
             ->with('success', 'Tag berhasil diperbarui.');
     }
 
@@ -114,7 +114,7 @@ class AdminTagController extends Controller
             'is_active' => false,
         ]);
 
-        return to_route('admin.tags.index')
+        return redirect()->route('admin.tags.index')
             ->with('success', 'Tag berhasil dinonaktifkan.');
     }
 
@@ -126,13 +126,13 @@ class AdminTagController extends Controller
         abort_if($request->user()?->account_status !== 'active', 403);
 
         if ($tag->is_active || $tag->journalEntries()->exists()) {
-            return to_route('admin.tags.index')
+            return redirect()->route('admin.tags.index')
                 ->withErrors(['tag' => 'Hanya tag nonaktif yang belum dipakai jurnal yang dapat dihapus.']);
         }
 
         $tag->delete();
 
-        return to_route('admin.tags.index')
+        return redirect()->route('admin.tags.index')
             ->with('success', 'Tag nonaktif yang belum terpakai berhasil dihapus.');
     }
 }

@@ -5,6 +5,7 @@ namespace App\Policies;
 use App\Models\Comment;
 use App\Models\JournalEntry;
 use App\Models\User;
+use App\Services\AccountStatusService;
 
 class CommentPolicy
 {
@@ -13,7 +14,7 @@ class CommentPolicy
      */
     public function viewAny(User $user): bool
     {
-        return $this->canAccessMemberAccount($user);
+        return AccountStatusService::allowsMemberAccess($user);
     }
 
     /**
@@ -21,7 +22,7 @@ class CommentPolicy
      */
     public function view(User $user, Comment $comment): bool
     {
-        if (! $this->canAccessMemberAccount($user) || $comment->moderation_status !== 'visible') {
+        if (! AccountStatusService::allowsMemberAccess($user) || $comment->moderation_status !== 'visible') {
             return false;
         }
 
@@ -36,7 +37,7 @@ class CommentPolicy
     public function create(User $user, ?JournalEntry $journalEntry = null): bool
     {
         // Pengguna berstatus restricted tidak boleh membuat komentar baru
-        if (! $this->canAccessMemberAccount($user) || $user->account_status === 'restricted') {
+        if (! AccountStatusService::allowsMemberAccess($user) || $user->account_status === 'restricted') {
             return false;
         }
 
@@ -60,7 +61,7 @@ class CommentPolicy
     public function update(User $user, Comment $comment): bool
     {
         // Pengguna restricted, non-pemilik, maupun komentar yang disembunyikan moderator tidak boleh diubah
-        if (! $this->canAccessMemberAccount($user) || $user->account_status === 'restricted') {
+        if (! AccountStatusService::allowsMemberAccess($user) || $user->account_status === 'restricted') {
             return false;
         }
 
@@ -96,17 +97,5 @@ class CommentPolicy
     public function forceDelete(User $user, Comment $comment): bool
     {
         return false;
-    }
-
-    private function canAccessMemberAccount(User $user): bool
-    {
-        if (in_array($user->account_status, ['banned', 'suspended'], true)
-            || ($user->account_status !== null && ! in_array($user->account_status, ['active', 'restricted'], true))) {
-            return false;
-        }
-
-        $user->loadMissing('roles');
-
-        return $user->hasRole('member');
     }
 }

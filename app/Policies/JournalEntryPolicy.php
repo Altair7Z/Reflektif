@@ -4,17 +4,18 @@ namespace App\Policies;
 
 use App\Models\JournalEntry;
 use App\Models\User;
+use App\Services\AccountStatusService;
 
 class JournalEntryPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $this->canAccessMemberAccount($user);
+        return AccountStatusService::allowsMemberAccess($user);
     }
 
     public function view(User $user, JournalEntry $journalEntry): bool
     {
-        if (! $this->canAccessMemberAccount($user)) {
+        if (! AccountStatusService::allowsMemberAccess($user)) {
             return false;
         }
 
@@ -29,12 +30,12 @@ class JournalEntryPolicy
 
     public function create(User $user): bool
     {
-        return $this->canAccessMemberAccount($user);
+        return AccountStatusService::allowsMemberAccess($user);
     }
 
     public function publishToCommunity(User $user, ?JournalEntry $journalEntry = null): bool
     {
-        if (! $this->canAccessMemberAccount($user) || $user->account_status === 'restricted') {
+        if (! AccountStatusService::allowsMemberAccess($user) || $user->account_status === 'restricted') {
             return false;
         }
 
@@ -48,7 +49,7 @@ class JournalEntryPolicy
     public function update(User $user, JournalEntry $journalEntry): bool
     {
         // Jurnal yang sudah diarsipkan bersifat read-only pada alur update dan tidak dapat dipulihkan lewat edit/update
-        return $this->canAccessMemberAccount($user)
+        return AccountStatusService::allowsMemberAccess($user)
             && $journalEntry->user_id === $user->id
             && $journalEntry->status !== 'archived';
     }
@@ -56,18 +57,6 @@ class JournalEntryPolicy
     public function archive(User $user, JournalEntry $journalEntry): bool
     {
         return $this->update($user, $journalEntry);
-    }
-
-    private function canAccessMemberAccount(User $user): bool
-    {
-        if (in_array($user->account_status, ['banned', 'suspended'], true)
-            || ($user->account_status !== null && ! in_array($user->account_status, ['active', 'restricted'], true))) {
-            return false;
-        }
-
-        $user->loadMissing('roles');
-
-        return $user->hasRole('member');
     }
 
     public function delete(User $user, JournalEntry $journalEntry): bool

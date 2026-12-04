@@ -75,7 +75,7 @@ class UserSettingsController extends Controller
             }
         }
 
-        return to_route('settings.recall.edit')
+        return redirect()->route('settings.recall.edit')
             ->with('success', 'Pengaturan pengguna berhasil disimpan.');
     }
 
@@ -91,7 +91,8 @@ class UserSettingsController extends Controller
         // Rotasi session ID setelah pergantian kredensial untuk menjaga keamanan sesi aktif
         $request->session()->regenerate();
 
-        return to_route('settings.recall.edit')
+        return redirect()->route('settings.recall.edit')
+            ->with('settings_tab', 'keamanan')
             ->with('success', 'Password akun berhasil diperbarui.');
     }
 }

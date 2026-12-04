@@ -10,9 +10,12 @@ use App\Models\JournalEntry;
 use App\Models\ReflectionGoal;
 use App\Models\ReflectionPrompt;
 use App\Models\Tag;
+use App\Support\JournalContent;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
@@ -27,75 +30,10 @@ class JournalEntryController extends Controller
     {
         Gate::authorize('viewAny', JournalEntry::class);
 
-        $user = $request->user();
-        $userId = $user->id;
-
-        $filters = [
-            'all' => 'Semua',
-            'draft' => 'Draft',
-            'private' => 'Private',
-            'community' => 'Community',
-            'public' => 'Public',
-        ];
-
-        $activeFilter = $request->string('filter')->trim()->toString();
-        if (! array_key_exists($activeFilter, $filters)) {
-            $activeFilter = 'all';
-        }
-
-        $searchTerm = trim($request->string('q')->toString());
-
-        // Membuka daftar tidak memperbarui last_owner_opened_at
-        $journalsQuery = JournalEntry::query()->where('user_id', $userId);
-
-        if ($activeFilter === 'draft') {
-            $journalsQuery->where('status', 'draft');
-        } elseif ($activeFilter !== 'all') {
-            $journalsQuery->where('visibility', $activeFilter);
-        }
-
-        if ($searchTerm !== '') {
-            $journalsQuery->where('title', 'like', '%'.addcslashes($searchTerm, '\\%_').'%');
-        }
-
-        $journals = $journalsQuery
-            ->with(['tags', 'reflectionPrompt'])
-            ->orderByDesc('created_at')
-            ->orderByDesc('id')
-            ->paginate(10)
-            ->withQueryString();
-
-        $recallNotificationsEnabled = (bool) $user->journal_recall_notifications_enabled;
-
-        $recallEligibleJournals = $recallNotificationsEnabled
-            ? JournalEntry::query()
-                ->where('user_id', $userId)
-                ->eligibleForRecall()
-                ->with(['tags'])
-                ->orderBy('last_owner_opened_at')
-                ->orderBy('id')
-                ->take(5)
-                ->get()
-            : collect();
-
-        $stats = [
-            'total_journals' => JournalEntry::where('user_id', $userId)->count(),
-            'journals_this_month' => JournalEntry::where('user_id', $userId)
-                ->whereBetween('created_at', [now()->startOfMonth(), now()->endOfMonth()])
-                ->count(),
-            'active_goals' => ReflectionGoal::where('user_id', $userId)
-                ->where('status', 'active')
-                ->count(),
-        ];
-
-        return view('users.catatan', compact(
-            'journals',
-            'recallEligibleJournals',
-            'stats',
-            'recallNotificationsEnabled',
-            'filters',
-            'activeFilter',
-            'searchTerm',
+        return view('users.catatan', JournalEntry::memberListingData(
+            $request->user(),
+            $request->string('filter')->trim()->toString(),
+            trim($request->string('q')->toString()),
         ));
     }
 
@@ -317,20 +255,24 @@ class JournalEntryController extends Controller
         $tagNames = $validated['tag_names'] ?? [];
 
         if (is_array($tagNames) && $tagNames !== []) {
+            $normalizedNames = array_values(array_unique(array_filter(array_map(
+                fn (mixed $raw): string => Str::lower(trim((string) $raw)),
+                $tagNames
+            ))));
+
+            $existingTagsByName = $normalizedNames !== []
+                ? Tag::query()
+                    ->whereIn(DB::raw('LOWER(name)'), $normalizedNames)
+                    ->get()
+                    ->keyBy(fn (Tag $tag): string => Str::lower($tag->name))
+                : collect();
+
             $existingAttachedIds = $entry->exists
                 ? $entry->tags()->pluck('tags.id')->map(fn ($id): int => (int) $id)->all()
                 : [];
 
-            foreach ($tagNames as $rawName) {
-                $name = trim((string) $rawName);
-                if ($name === '') {
-                    continue;
-                }
-
-                $normalizedName = Str::lower($name);
-                $tag = Tag::query()
-                    ->whereRaw('LOWER(name) = ?', [$normalizedName])
-                    ->first();
+            foreach ($normalizedNames as $normalizedName) {
+                $tag = $existingTagsByName->get($normalizedName);
 
                 if ($tag === null) {
                     try {
@@ -343,6 +285,8 @@ class JournalEntryController extends Controller
                             ->whereRaw('LOWER(name) = ?', [$normalizedName])
                             ->firstOrFail();
                     }
+
+                    $existingTagsByName->put($normalizedName, $tag);
                 }
 
                 if ($tag->is_active || in_array((int) $tag->id, $existingAttachedIds, true)) {
@@ -385,5 +329,30 @@ class JournalEntryController extends Controller
         return redirect()
             ->route('journals.show', $journalEntry)
             ->with('success', 'Visibilitas jurnal berhasil diperbarui.');
+    }
+
+    /**
+     * Mengekspor catatan jurnal milik pengguna menjadi berkas PDF.
+     */
+    public function exportPdf(Request $request, JournalEntry $journalEntry): Response
+    {
+        Gate::authorize('view', $journalEntry);
+        abort_if($request->user()->id !== $journalEntry->user_id, 403);
+
+        $journalEntry->load([
+            'user:id,name,username',
+            'reflectionPrompt:id,title,topic,question',
+            'tags:id,name',
+            'followups' => fn ($query) => $query->latest(),
+        ]);
+
+        $contentHtml = JournalContent::toSafeHtml($journalEntry->content_encrypted);
+        $safeSlug = Str::slug($journalEntry->title) ?: 'jurnal';
+        $filename = Str::limit($safeSlug, 60, '').'-'.$journalEntry->id.'.pdf';
+
+        return Pdf::loadView('users.pdf-jurnal', [
+            'journalEntry' => $journalEntry,
+            'contentHtml' => $contentHtml,
+        ])->setPaper('a4', 'portrait')->download($filename);
     }
 }

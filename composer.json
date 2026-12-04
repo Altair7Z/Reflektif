@@ -11,6 +11,7 @@
         "laravel/framework": "^13.17",
         "laravel/socialite": "^5.33",
         "laravel/tinker": "^3.0",
+        "symfony/html-sanitizer": "^7.4",
         "yajra/laravel-datatables": "13.0"
     },
     "require-dev": {

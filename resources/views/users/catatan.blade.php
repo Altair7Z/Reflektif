@@ -90,7 +90,7 @@
             @forelse ($journals as $journal)
                 <article class="rf-card rf-card-hover p-4">
                     <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2 mb-2">
-                        <h2 class="h5 fw-bold mb-0">
+                        <h2 class="h5 fw-bold mb-0 rf-wrap-anywhere">
                             <a href="{{ route('journals.show', $journal) }}" class="text-decoration-none text-dark">
                                 {{ $journal->title }}
                             </a>
@@ -110,7 +110,7 @@
                         </div>
                     </div>
 
-                    <p class="rf-text-muted small lh-base mb-0">
+                    <p class="rf-text-muted small lh-base mb-0 rf-wrap-anywhere">
                         {{ \App\Support\JournalContent::excerpt($journal->content_encrypted, 220) }}
                     </p>
 

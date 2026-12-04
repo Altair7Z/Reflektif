@@ -224,7 +224,7 @@ class ModerationReportController extends Controller
             ]);
         });
 
-        return to_route('moderation.reports.show', $contentReport)
+        return redirect()->route('moderation.reports.show', $contentReport)
             ->with('success', 'Penugasan moderator berhasil diperbarui.');
     }
 
@@ -246,7 +246,7 @@ class ModerationReportController extends Controller
             ]);
         });
 
-        return to_route('moderation.reports.show', $contentReport)
+        return redirect()->route('moderation.reports.show', $contentReport)
             ->with('success', 'Penugasan moderator berhasil dilepas.');
     }
 
@@ -268,7 +268,7 @@ class ModerationReportController extends Controller
             ]);
         });
 
-        return to_route('moderation.reports.show', $contentReport)
+        return redirect()->route('moderation.reports.show', $contentReport)
             ->with('success', 'Status laporan berhasil diperbarui.');
     }
 }

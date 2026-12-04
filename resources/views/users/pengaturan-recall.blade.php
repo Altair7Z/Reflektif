@@ -3,9 +3,15 @@
 @section('title', 'Pengaturan Akun — Reflektif')
 
 @php
+    $allowedTabs = ['profil', 'keamanan', 'calendar', 'privasi'];
     $hasPasswordError = $errors->hasAny(['current_password', 'password', 'password_confirmation']);
     $hasGoogleError = $errors->has('google');
-    $defaultTab = $hasPasswordError ? 'keamanan' : ($hasGoogleError ? 'calendar' : 'profil');
+    $requestedTab = session('settings_tab') ?? ($activeTab ?? request()->query('tab'));
+    $defaultTab = $hasPasswordError
+        ? 'keamanan'
+        : ($hasGoogleError
+            ? 'calendar'
+            : (in_array($requestedTab, $allowedTabs, true) ? $requestedTab : 'profil'));
 @endphp
 
 @section('content')
@@ -45,7 +51,7 @@
                         Integrasi Calendar
                     </button>
                     <button type="button" data-settings-tab="privasi"
-                        class="rf-sidebar-link border-0 bg-transparent text-start w-100">
+                        class="rf-sidebar-link border-0 bg-transparent text-start w-100 {{ $defaultTab === 'privasi' ? 'active' : '' }}">
                         Privasi &amp; AI
                     </button>
                 </nav>
@@ -224,7 +230,8 @@
                 </section>
 
                 {{-- Tab: Privasi & AI --}}
-                <section id="tab-privasi" data-settings-panel="privasi" style="display: none;">
+                <section id="tab-privasi" data-settings-panel="privasi"
+                    style="{{ $defaultTab === 'privasi' ? 'display: block;' : 'display: none;' }}">
                     <div class="border-bottom rf-border-divider pb-3 mb-4">
                         <h2 class="h3 fw-bold mb-1">Privasi &amp; Layanan AI</h2>
                         <p class="rf-text-muted small mb-0">

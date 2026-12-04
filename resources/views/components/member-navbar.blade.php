@@ -53,12 +53,28 @@
 
         <div class="d-flex align-items-center gap-3">
             @if ($member)
-                <div class="d-flex align-items-center gap-2">
-                    <x-user-avatar :user="$member" :size="32" font-size="0.75rem" :decorative="true" />
-                    <span class="d-none d-sm-inline small fw-semibold text-truncate" style="max-width: 150px;">
-                        {{ $member->name }}
-                    </span>
-                </div>
+                @php
+                    $isViewingOwnProfile = request()->routeIs('profil-penulis-guest')
+                        && request()->route('username') === $member->username;
+                @endphp
+                @if (filled($member->username))
+                    <a href="{{ route('profil-penulis-guest', ['username' => $member->username]) }}"
+                        class="d-flex align-items-center gap-2 text-decoration-none rf-navbar-profile {{ $isViewingOwnProfile ? 'active' : '' }}"
+                        @if ($isViewingOwnProfile) aria-current="page" @endif
+                        title="Lihat profil {{ $member->name }}">
+                        <x-user-avatar :user="$member" :size="32" font-size="0.75rem" :decorative="true" />
+                        <span class="d-none d-sm-inline small fw-semibold text-truncate" style="max-width: 150px;">
+                            {{ $member->name }}
+                        </span>
+                    </a>
+                @else
+                    <div class="d-flex align-items-center gap-2">
+                        <x-user-avatar :user="$member" :size="32" font-size="0.75rem" :decorative="true" />
+                        <span class="d-none d-sm-inline small fw-semibold text-truncate" style="max-width: 150px;">
+                            {{ $member->name }}
+                        </span>
+                    </div>
+                @endif
 
                 @if ($isMember)
                     <span class="vr" style="height: 20px; background-color: var(--rf-border); opacity: 1;"

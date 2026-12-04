@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\Tag;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Validator;
 
@@ -74,15 +75,7 @@ class JournalTagInput
         )));
 
         $existingTags = Tag::query()
-            ->where(function ($query) use ($lowered): void {
-                foreach ($lowered as $idx => $name) {
-                    if ($idx === 0) {
-                        $query->whereRaw('LOWER(name) = ?', [$name]);
-                    } else {
-                        $query->orWhereRaw('LOWER(name) = ?', [$name]);
-                    }
-                }
-            })
+            ->whereIn(DB::raw('LOWER(name)'), $lowered)
             ->get(['id', 'name', 'is_active'])
             ->keyBy(fn (Tag $tag): string => Str::lower($tag->name));
 

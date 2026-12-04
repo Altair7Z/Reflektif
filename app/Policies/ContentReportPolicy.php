@@ -6,18 +6,13 @@ use App\Models\Comment;
 use App\Models\ContentReport;
 use App\Models\JournalEntry;
 use App\Models\User;
+use App\Services\AccountStatusService;
 
 class ContentReportPolicy
 {
     public function create(User $user): bool
     {
-        if (! in_array($user->account_status, ['active', 'restricted'], true)) {
-            return false;
-        }
-
-        $user->loadMissing('roles');
-
-        return $user->hasRole('member');
+        return AccountStatusService::allowsMemberAccess($user);
     }
 
     public function reportJournal(User $user, JournalEntry $journalEntry): bool

@@ -21,6 +21,13 @@
     $hasEnergyScore = $currentEnergyScore !== null && $currentEnergyScore !== '';
     $selectedPromptId = (string) old('reflection_prompt_id', $isEditing ? $journalEntry->reflection_prompt_id : '');
     $selectedPrompt = $prompts->firstWhere('id', (int) $selectedPromptId);
+    $hasReturnedFormInput = ! $isAgendaSubmission && (
+        $errors->any()
+        || old('title') !== null
+        || old('content') !== null
+        || old('reflection_prompt_id') !== null
+    );
+    $hideWritingAreaInitially = ! $isEditing && ! $hasReturnedFormInput;
     $displayDate = ($isEditing && $journalEntry->created_at ? $journalEntry->created_at : now())
         ->copy()
         ->timezone('Asia/Jakarta')
@@ -64,176 +71,150 @@
 
             <div class="row g-5">
                 {{-- Kolom Editor Kiri (sesuai frame Figma editor-jurnal) --}}
-                <div class="col-12 col-xl-8">
-                    {{-- Header Dokumen: Jurnal / Tanggal / Save & Publish --}}
+                <div class="col-12 col-xl-8 min-w-0">
+                    {{-- Header Dokumen: Judul Halaman & Tanggal --}}
                     <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 border-bottom rf-border-divider pb-3 mb-4">
                         <div>
                             <h1 class="h3 fw-bold rf-text-olive mb-0">{{ $isEditing ? 'Edit Jurnal' : 'Jurnal' }}</h1>
                             <p class="rf-text-subtle small mb-0">Catatan Harian</p>
                         </div>
 
-                        <div class="small rf-text-muted text-center">
+                        <div class="small rf-text-muted text-sm-end">
                             {{ $displayDate }}
                         </div>
-
-                        <div class="d-flex flex-wrap align-items-center gap-2">
-                            <select id="visibility" name="visibility" aria-label="Visibilitas jurnal"
-                                class="form-select rf-input py-1.5 small" style="width: auto;">
-                                <option value="private" @selected($currentVisibility === 'private')>Pribadi</option>
-                                <option value="community" @selected($currentVisibility === 'community')>Komunitas</option>
-                                <option value="public" @selected($currentVisibility === 'public')>Publik</option>
-                            </select>
-                            <button type="submit" name="status" value="draft" class="rf-btn-primary py-1.5 px-3">
-                                Save
-                            </button>
-                            <button type="submit" name="status" value="published" class="rf-btn-secondary py-1.5 px-3">
-                                Publish
-                            </button>
-                        </div>
                     </div>
 
-                    {{-- Judul Jurnal Borderless --}}
-                    <div class="mb-3">
-                        <label for="title" class="visually-hidden">Judul jurnal</label>
-                        <input id="title" name="title" type="text" maxlength="255" required
-                            placeholder="Judul catatan refleksimu..."
-                            value="{{ ! $isAgendaSubmission ? old('title', $isEditing ? $journalEntry->title : '') : ($isEditing ? $journalEntry->title : '') }}"
-                            class="form-control border-0 bg-transparent shadow-none px-0 fs-2 fw-bold text-dark">
-                        @if (! $isAgendaSubmission)
-                            @error('title')
-                                <div class="text-danger small mt-1">{{ $message }}</div>
-                            @enderror
-                        @endif
-                    </div>
-
-                    {{-- Inline Tags Pills + Input Manual oleh User --}}
-                    <div class="d-flex flex-wrap align-items-center gap-2 mb-4" id="journal-tags-container">
-                        <span class="small rf-text-subtle me-1">Tags :</span>
-                        @foreach ($tags as $tag)
-                            @php($checkedTag = in_array((int) $tag->id, $selectedTags, true))
-                            <label class="d-inline-flex align-items-center gap-1 rounded-2 px-2.5 py-1 small tag-pill-label"
-                                data-tag-name="{{ \Illuminate\Support\Str::lower($tag->name) }}"
-                                style="cursor: pointer; background-color: {{ $checkedTag ? 'var(--rf-olive-soft)' : 'var(--rf-surface)' }}; border: 1px solid {{ $checkedTag ? 'var(--rf-btn-primary)' : 'var(--rf-border)' }};">
-                                <input type="checkbox" name="tags[]" value="{{ $tag->id }}"
-                                    @checked($checkedTag) class="d-none tag-pill-checkbox">
-                                <span class="fw-medium">#{{ $tag->name }}</span>
-                            </label>
-                        @endforeach
-
-                        <span id="manual-tag-chips" class="d-inline-flex flex-wrap align-items-center gap-2">
-                            @foreach ($selectedManualTags as $manualTag)
-                                <span class="d-inline-flex align-items-center gap-1 rounded-2 px-2.5 py-1 small manual-tag-chip"
-                                    data-manual-tag="{{ $manualTag }}"
-                                    style="background-color: var(--rf-olive-soft); border: 1px solid var(--rf-btn-primary);">
-                                    <input type="hidden" name="tag_names[]" value="{{ $manualTag }}">
-                                    <span class="fw-medium">#{{ $manualTag }}</span>
-                                    <button type="button" class="btn btn-link p-0 text-dark text-decoration-none lh-1 ms-1 remove-manual-tag"
-                                        aria-label="Hapus tag {{ $manualTag }}">&times;</button>
-                                </span>
-                            @endforeach
-                        </span>
-
-                        <div class="d-inline-flex align-items-center gap-1">
-                            <input id="tag-manual-input" name="custom_tags" type="text" list="active-tag-suggestions"
-                                placeholder="+ tulis tag..."
-                                value="{{ ! $isAgendaSubmission ? old('custom_tags') : '' }}"
-                                class="form-control form-control-sm rf-input py-1 px-2"
-                                style="width: 10.5rem; font-size: 0.8125rem;"
-                                aria-label="Tulis tag manual">
-                            <button type="button" id="btn-add-manual-tag"
-                                class="btn btn-sm rf-btn-secondary py-1 px-2" style="font-size: 0.78rem;">
-                                + Tambah
-                            </button>
+                    {{-- Area Metadata Atas (Judul, Tag, Tujuan) - Tersembunyi di Create hingga pilihan awal dipilih --}}
+                    <div id="journal-top-meta-section" data-initial-gate-section
+                        style="{{ $hideWritingAreaInitially ? 'display: none;' : '' }}">
+                        {{-- Judul Jurnal Borderless --}}
+                        <div class="mb-3">
+                            <label for="title" class="visually-hidden">Judul jurnal</label>
+                            <input id="title" name="title" type="text" maxlength="255" required
+                                placeholder="Judul catatan refleksimu..."
+                                value="{{ ! $isAgendaSubmission ? old('title', $isEditing ? $journalEntry->title : '') : ($isEditing ? $journalEntry->title : '') }}"
+                                class="form-control border-0 bg-transparent shadow-none px-0 fs-2 fw-bold text-dark">
+                            @if (! $isAgendaSubmission)
+                                @error('title')
+                                    <div class="text-danger small mt-1">{{ $message }}</div>
+                                @enderror
+                            @endif
                         </div>
 
-                        <datalist id="active-tag-suggestions">
+                        {{-- Baris Tag (Kiri) & Dropdown Tujuan Terkait (Kanan) --}}
+                        <div id="journal-tags-goals-bar"
+                            class="d-flex flex-column flex-md-row align-items-md-start justify-content-between gap-3 mb-4">
+                        {{-- Tambah Tag (Kiri) --}}
+                        <div class="d-flex flex-wrap align-items-center gap-2 min-w-0 flex-grow-1" id="journal-tags-container">
+                            <span class="small rf-text-subtle me-1">Tags :</span>
                             @foreach ($tags as $tag)
-                                <option value="#{{ $tag->name }}"></option>
+                                @php($checkedTag = in_array((int) $tag->id, $selectedTags, true))
+                                <label class="d-inline-flex align-items-center gap-1 rounded-2 px-2 py-1 small tag-pill-label"
+                                    data-tag-name="{{ \Illuminate\Support\Str::lower($tag->name) }}"
+                                    style="cursor: pointer; background-color: {{ $checkedTag ? 'var(--rf-olive-soft)' : 'var(--rf-surface)' }}; border: 1px solid {{ $checkedTag ? 'var(--rf-btn-primary)' : 'var(--rf-border)' }};">
+                                    <input type="checkbox" name="tags[]" value="{{ $tag->id }}"
+                                        @checked($checkedTag) class="d-none tag-pill-checkbox">
+                                    <span class="fw-medium">#{{ $tag->name }}</span>
+                                </label>
                             @endforeach
-                        </datalist>
-                    </div>
 
-                    {{-- Area Tulis Jurnal Seamless WYSIWYG (Notepad-style) --}}
-                    <div class="mb-3">
-                        <label for="journal-rich-editor" class="visually-hidden">Isi jurnal</label>
-                        <div id="journal-rich-editor"
-                            contenteditable="true"
-                            role="textbox"
-                            aria-multiline="true"
-                            aria-label="Isi jurnal"
-                            data-placeholder="Mulai tulis apa yang kamu pikirkan atau rasakan hari ini..."
-                            class="rf-rich-editor">{!! $initialEditableHtml !!}</div>
-                        <textarea id="content" name="content" rows="12" class="d-none">{{ $initialSanitizedContent }}</textarea>
-                        @if (! $isAgendaSubmission)
-                            @error('content')
-                                <div class="text-danger small mt-1">{{ $message }}</div>
-                            @enderror
-                        @endif
-                        <div id="rich-editor-empty-error" class="text-danger small mt-1" style="display: none;">
-                            Isi jurnal wajib diisi.
+                            <span id="manual-tag-chips" class="d-inline-flex flex-wrap align-items-center gap-2">
+                                @foreach ($selectedManualTags as $manualTag)
+                                    <span class="d-inline-flex align-items-center gap-1 rounded-2 px-2 py-1 small manual-tag-chip"
+                                        data-manual-tag="{{ $manualTag }}"
+                                        style="background-color: var(--rf-olive-soft); border: 1px solid var(--rf-btn-primary);">
+                                        <input type="hidden" name="tag_names[]" value="{{ $manualTag }}">
+                                        <span class="fw-medium">#{{ $manualTag }}</span>
+                                        <button type="button" class="btn btn-link p-0 text-dark text-decoration-none lh-1 ms-1 remove-manual-tag"
+                                            aria-label="Hapus tag {{ $manualTag }}">&times;</button>
+                                    </span>
+                                @endforeach
+                            </span>
+
+                            <div class="d-inline-flex align-items-center gap-1">
+                                <input id="tag-manual-input" name="custom_tags" type="text" list="active-tag-suggestions"
+                                    placeholder="+ tulis tag..."
+                                    value="{{ ! $isAgendaSubmission ? old('custom_tags') : '' }}"
+                                    class="form-control form-control-sm rf-input py-1 px-2"
+                                    style="width: 10.5rem; font-size: 0.8125rem;"
+                                    aria-label="Tulis tag manual">
+                                <button type="button" id="btn-add-manual-tag"
+                                    class="btn btn-sm rf-btn-secondary py-1 px-2" style="font-size: 0.78rem;">
+                                    + Tambah
+                                </button>
+                            </div>
+
+                            <datalist id="active-tag-suggestions">
+                                @foreach ($tags as $tag)
+                                    <option value="#{{ $tag->name }}"></option>
+                                @endforeach
+                            </datalist>
+                        </div>
+
+                        {{-- Tambah Tujuan Dropdown (Kanan) --}}
+                        <div class="dropdown flex-shrink-0">
+                            <button type="button" id="toggle-goals-picker"
+                                class="rf-btn-secondary py-1 px-3 dropdown-toggle"
+                                data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+                                Tujuan (<span id="selected-goals-count">{{ count($selectedGoals) }}</span>)
+                            </button>
+
+                            <div id="goals-picker-panel"
+                                class="dropdown-menu dropdown-menu-end rf-card p-3 shadow-sm"
+                                style="min-width: 17rem; max-width: 22rem; max-height: 16rem; overflow-y: auto;">
+                                <div class="rf-text-subtle mb-2" style="font-size: 0.75rem;">
+                                    Tujuan terkait &middot; opsional (boleh lebih dari satu)
+                                </div>
+                                @if (isset($goals) && $goals->isNotEmpty())
+                                    <div class="d-flex flex-column gap-2">
+                                        @foreach ($goals as $goal)
+                                            @php($isArchivedGoal = $goal->status === 'archived')
+                                            <label class="d-flex align-items-start gap-2 small {{ $isArchivedGoal ? 'rf-text-subtle' : '' }}"
+                                                style="cursor: {{ $isArchivedGoal ? 'not-allowed' : 'pointer' }};">
+                                                <input type="checkbox" name="goals[]" value="{{ $goal->id }}"
+                                                    class="form-check-input m-0 mt-1 flex-shrink-0 goal-checkbox"
+                                                    @checked(in_array((int) $goal->id, $selectedGoals, true))
+                                                    @disabled($isArchivedGoal)>
+                                                <span>
+                                                    {{ $goal->title }}
+                                                    @if ($isArchivedGoal)
+                                                        &middot; Diarsipkan (tidak tersedia)
+                                                    @elseif ($goal->status === 'completed')
+                                                        &middot; Selesai
+                                                    @endif
+                                                </span>
+                                            </label>
+                                        @endforeach
+                                    </div>
+                                @else
+                                    <p class="rf-text-muted small mb-0">
+                                        Belum ada tujuan pertumbuhan.
+                                        <a href="{{ route('goals.create') }}" class="rf-text-olive fw-semibold">Buat tujuan</a>
+                                    </p>
+                                @endif
+                            </div>
+                        </div>
                         </div>
                     </div>
 
-                    {{-- Toolbar Format Ringkas WYSIWYG (B I U S | H1 H2 H3 | Simbol List & Kutip) --}}
-                    <div class="d-inline-flex flex-wrap align-items-center gap-1 rf-card rf-rich-toolbar px-2 py-1 mb-4"
-                        role="toolbar" aria-label="Format penulisan jurnal">
-                        <button type="button" class="btn btn-sm border-0 fw-bold rf-format-btn"
-                            data-rich-cmd="bold" title="Tebal (Ctrl+B)">B</button>
-                        <button type="button" class="btn btn-sm border-0 fst-italic rf-format-btn"
-                            data-rich-cmd="italic" title="Miring (Ctrl+I)">I</button>
-                        <button type="button" class="btn btn-sm border-0 text-decoration-underline rf-format-btn"
-                            data-rich-cmd="underline" title="Garis bawah (Ctrl+U)">U</button>
-                        <button type="button" class="btn btn-sm border-0 text-decoration-line-through rf-format-btn"
-                            data-rich-cmd="strikeThrough" title="Coret">S</button>
-                        <span class="vr mx-1" style="height: 16px;"></span>
-                        <button type="button" class="btn btn-sm border-0 fw-semibold rf-format-btn"
-                            data-rich-block="H1" title="Heading 1">H1</button>
-                        <button type="button" class="btn btn-sm border-0 fw-semibold rf-format-btn"
-                            data-rich-block="H2" title="Heading 2">H2</button>
-                        <button type="button" class="btn btn-sm border-0 fw-semibold rf-format-btn"
-                            data-rich-block="H3" title="Heading 3">H3</button>
-                        <span class="vr mx-1" style="height: 16px;"></span>
-                        <button type="button" class="btn btn-sm border-0 rf-format-btn"
-                            data-rich-cmd="insertUnorderedList" title="Daftar poin" aria-label="Daftar poin">
-                            <i class="fa-solid fa-list-ul" aria-hidden="true"></i>
-                        </button>
-                        <button type="button" class="btn btn-sm border-0 rf-format-btn"
-                            data-rich-cmd="insertOrderedList" title="Daftar bernomor" aria-label="Daftar bernomor">
-                            <i class="fa-solid fa-list-ol" aria-hidden="true"></i>
-                        </button>
-                        <button type="button" class="btn btn-sm border-0 rf-format-btn"
-                            data-rich-block="BLOCKQUOTE" title="Kutipan" aria-label="Kutipan">
-                            <i class="fa-solid fa-quote-left" aria-hidden="true"></i>
-                        </button>
-                        <button type="button" class="btn btn-sm border-0 rf-format-btn rf-text-muted"
-                            data-rich-clear title="Hapus format" aria-label="Hapus format">T<sub>x</sub></button>
-                    </div>
-
-                    {{-- Refleksi Terpandu · Opsional --}}
-                    <section class="rf-card p-4 mb-4" aria-labelledby="guided-reflection-heading">
-                        <div id="guided-reflection-heading" class="small fw-bold mb-1">
-                            Refleksi terpandu &middot; Opsional
-                        </div>
-
+                    {{-- Card Pop-up Refleksi Terpadu (di bawah Tag+Tujuan, di atas Area Tulis) --}}
+                    <section id="guided-reflection-card" class="rf-card shadow-sm p-4 mb-4" aria-labelledby="guided-reflection-heading">
+                        <div id="guided-reflection-heading" class="small fw-bold mb-1">Refleksi terpandu &middot; Opsional</div>
                         <div class="d-flex flex-wrap align-items-center gap-2 small mb-2">
                             <span class="fw-semibold">Topik:</span>
-                            <select id="prompt-topic-filter" class="form-select form-select-sm rf-input py-0 px-2"
-                                style="width: auto;" aria-label="Filter topik prompt">
+                            <select id="prompt-topic-filter" class="form-select form-select-sm rf-input"
+                                style="width: auto; min-width: 7rem;" aria-label="Filter topik prompt">
                                 <option value="">Semua</option>
                                 @foreach ($promptTopics as $topic)
                                     <option value="{{ $topic }}">{{ ucfirst($topic) }}</option>
                                 @endforeach
                             </select>
                             <span class="rf-text-muted">&middot;</span>
-                            <span id="prompt-selected-title" class="fw-medium">
-                                {{ $selectedPrompt ? $selectedPrompt->title : 'Belum memilih prompt' }}
-                            </span>
+                            <span id="prompt-selected-title" class="fw-medium">{{ $selectedPrompt ? $selectedPrompt->title : 'Belum memilih prompt' }}</span>
                         </div>
-
-                        <p id="prompt-selected-question" class="rf-text-muted small mb-3">
-                            {{ $selectedPrompt ? $selectedPrompt->question : 'Pilih pertanyaan pemantik bila ingin panduan refleksi, atau lewati dan tulis bebas.' }}
+                        <p id="prompt-card-helper" class="rf-text-muted small mb-3">
+                            {{ $selectedPrompt ? 'Pertanyaan panduan dimasukkan ke area tulis dan dapat diedit atau dihapus bebas.' : 'Pilih pertanyaan pemantik bila ingin panduan refleksi, atau lewati dan tulis bebas.' }}
                         </p>
-
                         <div id="prompt-selector-box" class="mb-3" style="display: none;">
                             <label for="reflection_prompt_id" class="rf-label">Daftar pertanyaan panduan</label>
                             <select id="reflection_prompt_id" name="reflection_prompt_id" class="form-select rf-input">
@@ -249,61 +230,69 @@
                                 @endforeach
                             </select>
                         </div>
-
                         <div class="d-flex flex-wrap gap-2">
-                            <button type="button" id="btn-toggle-prompt-picker" class="rf-btn-primary py-1.5 px-3">
+                            <button type="button" id="btn-toggle-prompt-picker" class="rf-btn-primary py-1 px-3">
                                 {{ $selectedPrompt ? 'Ganti prompt' : 'Pilih prompt' }}
                             </button>
-                            <button type="button" id="clear-prompt-btn" class="rf-btn-secondary py-1.5 px-3">
+                            <button type="button" id="clear-prompt-btn" class="rf-btn-secondary py-1 px-3">
                                 Lewati, tulis bebas
                             </button>
                         </div>
                     </section>
 
-                    {{-- Tujuan Terkait · Opsional --}}
-                    <section class="pt-2">
-                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
-                            <div>
-                                <div class="small fw-semibold">
-                                    Tujuan terkait (<span id="selected-goals-count">{{ count($selectedGoals) }}</span>) &middot; opsional
-                                </div>
-                                <div class="rf-text-subtle small">Boleh memilih lebih dari satu tujuan</div>
+                    <div id="guided-reflection-restore" class="align-items-center justify-content-between small rf-text-muted mb-3"
+                        style="display: none;">
+                        <span>Mode tulis bebas aktif (tanpa prompt panduan).</span>
+                        <button type="button" id="btn-restore-guided-reflection"
+                            class="btn btn-link btn-sm p-0 text-decoration-none fw-semibold rf-text-olive">
+                            Tampilkan Refleksi Terpandu
+                        </button>
+                    </div>
+
+                    {{-- Area Tulis & Aksi Simpan/Terbitkan - Tersembunyi di Create hingga pilihan awal dipilih --}}
+                    <div id="journal-bottom-editor-section" data-initial-gate-section
+                        style="{{ $hideWritingAreaInitially ? 'display: none;' : '' }}">
+                        {{-- Area Tulis Jurnal WYSIWYG (Quill 2.0.3) --}}
+                        <div id="journal-write-area" class="mb-3">
+                            <label for="content" class="visually-hidden">Isi jurnal</label>
+                            <div class="rf-quill-wrap">
+                                <div id="journal-rich-editor" aria-label="Isi jurnal">{!! $initialEditableHtml !!}</div>
                             </div>
-                            <button type="button" id="toggle-goals-picker" class="rf-btn-secondary py-1.5 px-3">
-                                Pilih tujuan &#9662;
-                            </button>
+                            <textarea id="content" name="content" rows="12" class="d-none">{{ $initialSanitizedContent }}</textarea>
+                            @if (! $isAgendaSubmission)
+                                @error('content')
+                                    <div class="text-danger small mt-1">{{ $message }}</div>
+                                @enderror
+                            @endif
+                            <div id="rich-editor-empty-error" class="text-danger small mt-1" style="display: none;">
+                                Isi jurnal wajib diisi.
+                            </div>
                         </div>
 
-                        <div id="goals-picker-panel" class="rf-card p-3 mt-3" style="display: none;">
-                            @if (isset($goals) && $goals->isNotEmpty())
-                                <div class="d-flex flex-column gap-2">
-                                    @foreach ($goals as $goal)
-                                        @php($isArchivedGoal = $goal->status === 'archived')
-                                        <label class="d-flex align-items-center gap-2 small {{ $isArchivedGoal ? 'rf-text-subtle' : '' }}"
-                                            style="cursor: {{ $isArchivedGoal ? 'not-allowed' : 'pointer' }};">
-                                            <input type="checkbox" name="goals[]" value="{{ $goal->id }}"
-                                                class="form-check-input m-0 goal-checkbox"
-                                                @checked(in_array((int) $goal->id, $selectedGoals, true))
-                                                @disabled($isArchivedGoal)>
-                                            <span>
-                                                {{ $goal->title }}
-                                                @if ($isArchivedGoal)
-                                                    &middot; Diarsipkan (tidak tersedia)
-                                                @elseif ($goal->status === 'completed')
-                                                    &middot; Selesai
-                                                @endif
-                                            </span>
-                                        </label>
-                                    @endforeach
-                                </div>
-                            @else
-                                <p class="rf-text-muted small mb-0">
-                                    Belum ada tujuan pertumbuhan.
-                                    <a href="{{ route('goals.create') }}" class="rf-text-olive fw-semibold">Buat tujuan</a>
-                                </p>
+                        {{-- Aksi Simpan, Terbitkan, Visibilitas & Ekspor PDF (Bawah Area Tulis, Rata Kanan) --}}
+                        <div class="d-flex flex-wrap align-items-center justify-content-end gap-2 pt-2">
+                            <select id="visibility" name="visibility" aria-label="Visibilitas jurnal"
+                                class="form-select rf-input small" style="width: auto;">
+                                <option value="private" @selected($currentVisibility === 'private')>Pribadi</option>
+                                <option value="community" @selected($currentVisibility === 'community')>Komunitas</option>
+                                <option value="public" @selected($currentVisibility === 'public')>Publik</option>
+                            </select>
+                            <button type="submit" name="status" value="draft" class="rf-btn-primary">
+                                Save
+                            </button>
+                            <button type="submit" name="status" value="published" class="rf-btn-secondary">
+                                Publish
+                            </button>
+                            @if ($isEditing)
+                                <a href="{{ route('journals.export-pdf', $journalEntry) }}"
+                                    class="rf-btn-secondary"
+                                    title="Unduh jurnal sebagai PDF">
+                                    <i class="fa-regular fa-file-pdf" aria-hidden="true"></i>
+                                    <span>Ekspor PDF</span>
+                                </a>
                             @endif
                         </div>
-                    </section>
+                    </div>
                 </div>
 
                 {{-- Sidebar Kanan (Agenda, Energy Score, AI Socratic Partner) --}}
@@ -318,7 +307,10 @@
                         {{-- Energy Score --}}
                         <section aria-labelledby="energy-score-heading">
                             <h2 id="energy-score-heading" class="h6 fw-bold mb-1">Energy Score</h2>
-                            <p class="rf-text-muted small mb-2">Bagaimana Perasaanmu Hari Ini?</p>
+                            <p class="rf-text-muted small mb-1">Bagaimana Perasaanmu Hari Ini?</p>
+                            <p class="rf-text-subtle mb-2" style="font-size: 0.78rem; line-height: 1.5;">
+                                Energy Score adalah skala pencatat kondisi energi dan suasana hatimu dari <strong>-5</strong> (sangat lelah/tertekan) hingga <strong>+5</strong> (sangat tenang/berenergi). Skor ini dipakai untuk memetakan pola energimu di Beranda. Centang kotak di bawah bila ingin mencatatnya, lalu geser slider sesuai kondisimu saat menulis.
+                            </p>
 
                             <label class="d-flex align-items-center gap-2 small rf-text-muted mb-2" style="cursor: pointer;">
                                 <input type="checkbox" class="form-check-input m-0" data-energy-enabled @checked($hasEnergyScore)>
@@ -453,7 +445,7 @@
                 }
 
                 const chip = document.createElement('span');
-                chip.className = 'd-inline-flex align-items-center gap-1 rounded-2 px-2.5 py-1 small manual-tag-chip';
+                chip.className = 'd-inline-flex align-items-center gap-1 rounded-2 px-2 py-1 small manual-tag-chip';
                 chip.setAttribute('data-manual-tag', clean);
                 chip.style.backgroundColor = 'var(--rf-olive-soft)';
                 chip.style.border = '1px solid var(--rf-btn-primary)';
@@ -512,147 +504,99 @@
                 });
             }
 
-            // WYSIWYG Notepad-style rich text editor
+            // Quill 2.0.3 rich text editor (format disesuaikan dengan whitelist JournalContent)
             const editorForm = document.getElementById('journal-editor-form');
-            const richEditor = document.getElementById('journal-rich-editor');
+            const richEditorEl = document.getElementById('journal-rich-editor');
             const contentArea = document.getElementById('content');
             const emptyErrorEl = document.getElementById('rich-editor-empty-error');
+            let quillEditor = null;
 
-            try {
-                document.execCommand('defaultParagraphSeparator', false, 'p');
-            } catch (e) {}
-
-            function syncRichContent() {
-                if (!richEditor || !contentArea) return;
-                const plainText = richEditor.textContent.replace(/\u00A0/g, ' ').trim();
-                contentArea.value = plainText === '' ? '' : richEditor.innerHTML.trim();
-                if (emptyErrorEl && plainText !== '') {
+            function syncQuillContent() {
+                if (!quillEditor || !contentArea) return true;
+                const isEmpty = quillEditor.getText().replace(/\u00A0/g, ' ').trim() === '';
+                contentArea.value = isEmpty
+                    ? ''
+                    : (typeof quillEditor.getSemanticHTML === 'function'
+                        ? quillEditor.getSemanticHTML().trim()
+                        : quillEditor.root.innerHTML.trim());
+                if (!isEmpty && emptyErrorEl) {
                     emptyErrorEl.style.display = 'none';
                 }
+                return !isEmpty;
             }
 
-            function currentBlockTag() {
-                if (!richEditor) return 'P';
-                const sel = window.getSelection();
-                if (!sel || sel.rangeCount === 0) return 'P';
-                let node = sel.anchorNode;
-                while (node && node !== richEditor) {
-                    if (node.nodeType === 1) {
-                        const tag = node.nodeName.toUpperCase();
-                        if (['H1', 'H2', 'H3', 'BLOCKQUOTE', 'P', 'LI'].includes(tag)) {
-                            return tag;
-                        }
-                    }
-                    node = node.parentNode;
-                }
-                return 'P';
-            }
-
-            function refreshToolbarActiveStates() {
-                if (!richEditor) return;
-                const activeInside = richEditor === document.activeElement || richEditor.contains(window.getSelection()?.anchorNode || null);
-                document.querySelectorAll('[data-rich-cmd]').forEach((btn) => {
-                    const cmd = btn.getAttribute('data-rich-cmd');
-                    let isActive = false;
-                    if (activeInside) {
-                        try {
-                            isActive = document.queryCommandState(cmd);
-                        } catch (e) {
-                            isActive = false;
-                        }
-                    }
-                    btn.classList.toggle('active', Boolean(isActive));
+            if (richEditorEl && typeof Quill !== 'undefined') {
+                quillEditor = new Quill(richEditorEl, {
+                    theme: 'snow',
+                    placeholder: 'Mulai tulis apa yang kamu pikirkan atau rasakan hari ini...',
+                    formats: ['bold', 'italic', 'underline', 'strike', 'header', 'list', 'blockquote'],
+                    modules: {
+                        toolbar: [
+                            ['bold', 'italic', 'underline', 'strike'],
+                            [{ header: 1 }, { header: 2 }, { header: 3 }],
+                            [{ list: 'bullet' }, { list: 'ordered' }],
+                            ['blockquote', 'clean'],
+                        ],
+                    },
                 });
-
-                const block = activeInside ? currentBlockTag() : '';
-                document.querySelectorAll('[data-rich-block]').forEach((btn) => {
-                    const target = btn.getAttribute('data-rich-block');
-                    btn.classList.toggle('active', target === block);
-                });
-            }
-
-            document.querySelectorAll('.rf-rich-toolbar .rf-format-btn').forEach((btn) => {
-                // Pertahankan seleksi teks editor saat tombol format ditekan
-                btn.addEventListener('mousedown', (e) => e.preventDefault());
-            });
-
-            document.querySelectorAll('[data-rich-cmd]').forEach((btn) => {
-                btn.addEventListener('click', () => {
-                    if (!richEditor) return;
-                    richEditor.focus();
-                    const cmd = btn.getAttribute('data-rich-cmd');
-                    document.execCommand(cmd, false, null);
-                    syncRichContent();
-                    refreshToolbarActiveStates();
-                });
-            });
-
-            document.querySelectorAll('[data-rich-block]').forEach((btn) => {
-                btn.addEventListener('click', () => {
-                    if (!richEditor) return;
-                    richEditor.focus();
-                    const desired = btn.getAttribute('data-rich-block');
-                    const activeBlock = currentBlockTag();
-                    const targetBlock = (desired !== 'P' && activeBlock === desired) ? 'P' : desired;
-                    document.execCommand('formatBlock', false, targetBlock);
-                    syncRichContent();
-                    refreshToolbarActiveStates();
-                });
-            });
-
-            const clearFormatBtn = document.querySelector('[data-rich-clear]');
-            if (clearFormatBtn) {
-                clearFormatBtn.addEventListener('click', () => {
-                    if (!richEditor) return;
-                    richEditor.focus();
-                    document.execCommand('removeFormat', false, null);
-                    document.execCommand('formatBlock', false, 'P');
-                    syncRichContent();
-                    refreshToolbarActiveStates();
-                });
-            }
-
-            if (richEditor) {
-                richEditor.addEventListener('input', () => {
-                    syncRichContent();
-                    refreshToolbarActiveStates();
-                });
-                richEditor.addEventListener('keyup', refreshToolbarActiveStates);
-                richEditor.addEventListener('mouseup', refreshToolbarActiveStates);
-                richEditor.addEventListener('blur', syncRichContent);
-                richEditor.addEventListener('paste', (e) => {
-                    e.preventDefault();
-                    const text = (e.clipboardData || window.clipboardData).getData('text/plain');
-                    document.execCommand('insertText', false, text);
-                    syncRichContent();
-                });
-                document.addEventListener('selectionchange', refreshToolbarActiveStates);
+                quillEditor.on('text-change', syncQuillContent);
             }
 
             if (editorForm) {
                 editorForm.addEventListener('submit', (e) => {
                     commitTagInput();
-                    syncRichContent();
-                    if (contentArea && contentArea.value.trim() === '') {
+                    if (!syncQuillContent()) {
                         e.preventDefault();
                         if (emptyErrorEl) emptyErrorEl.style.display = 'block';
-                        if (richEditor) richEditor.focus();
+                        if (quillEditor) quillEditor.focus();
                     }
                 });
             }
 
-            // Prompt picker & topic filter
+            // Prompt picker, topic filter, initial create gate & Quill prompt injection
+            const gatedSections = document.querySelectorAll('[data-initial-gate-section]');
+            const guidedCard = document.getElementById('guided-reflection-card');
+            const restoreGuidedWrap = document.getElementById('guided-reflection-restore');
+            const restoreGuidedBtn = document.getElementById('btn-restore-guided-reflection');
             const promptBtn = document.getElementById('btn-toggle-prompt-picker');
             const promptBox = document.getElementById('prompt-selector-box');
             const promptSelect = document.getElementById('reflection_prompt_id');
             const topicFilter = document.getElementById('prompt-topic-filter');
             const clearPromptBtn = document.getElementById('clear-prompt-btn');
             const pvTitle = document.getElementById('prompt-selected-title');
-            const pvQuestion = document.getElementById('prompt-selected-question');
+            const pvCardHelper = document.getElementById('prompt-card-helper');
 
-            if (promptBtn && promptBox) {
-                promptBtn.addEventListener('click', () => {
-                    promptBox.style.display = promptBox.style.display === 'none' ? 'block' : 'none';
+            const promptState = {
+                isCardVisible: true,
+                isPickerOpen: false,
+                hasRevealedEditor: {{ $hideWritingAreaInitially ? 'false' : 'true' }},
+            };
+
+            function renderPromptState() {
+                gatedSections.forEach((section) => {
+                    section.style.display = promptState.hasRevealedEditor ? '' : 'none';
+                });
+                if (guidedCard) {
+                    guidedCard.style.display = promptState.isCardVisible ? '' : 'none';
+                }
+                if (restoreGuidedWrap) {
+                    restoreGuidedWrap.style.display = promptState.isCardVisible ? 'none' : 'flex';
+                }
+                if (promptBox) {
+                    promptBox.style.display = (promptState.isCardVisible && promptState.isPickerOpen) ? 'block' : 'none';
+                }
+            }
+
+            function filterPromptOptions(selectedTopic) {
+                if (!promptSelect) return;
+                const normalizedTopic = (selectedTopic || '').toLowerCase();
+                Array.from(promptSelect.options).forEach((opt) => {
+                    if (!opt.value) {
+                        opt.hidden = false;
+                        return;
+                    }
+                    const optTopic = (opt.getAttribute('data-topic') || '').toLowerCase();
+                    opt.hidden = normalizedTopic !== '' && optTopic !== normalizedTopic;
                 });
             }
 
@@ -660,52 +604,107 @@
                 if (!promptSelect) return;
                 const opt = promptSelect.options[promptSelect.selectedIndex];
                 if (!promptSelect.value || !opt) {
-                    pvTitle.textContent = 'Belum memilih prompt';
-                    pvQuestion.textContent = 'Pilih pertanyaan pemantik bila ingin panduan refleksi, atau lewati dan tulis bebas.';
+                    if (pvTitle) pvTitle.textContent = 'Belum memilih prompt';
+                    if (pvCardHelper) pvCardHelper.textContent = 'Pilih pertanyaan pemantik bila ingin panduan refleksi, atau lewati dan tulis bebas.';
                     if (promptBtn) promptBtn.textContent = 'Pilih prompt';
                     return;
                 }
-                pvTitle.textContent = opt.getAttribute('data-title') || opt.textContent;
-                pvQuestion.textContent = opt.getAttribute('data-question') || '';
+                if (pvTitle) pvTitle.textContent = opt.getAttribute('data-title') || opt.textContent;
+                if (pvCardHelper) pvCardHelper.textContent = 'Pertanyaan panduan dimasukkan ke area tulis dan dapat diedit atau dihapus bebas.';
                 if (promptBtn) promptBtn.textContent = 'Ganti prompt';
             }
 
+            function injectPromptQuestionToQuill(questionText) {
+                if (!quillEditor || !questionText) return;
+
+                const blockquote = document.createElement('blockquote');
+                const strong = document.createElement('strong');
+                strong.textContent = questionText;
+                blockquote.appendChild(strong);
+                const promptHtml = `${blockquote.outerHTML}<p><br></p>`;
+
+                const currentText = quillEditor.getText().replace(/\u00A0/g, ' ').trim();
+                if (currentText === '') {
+                    const delta = quillEditor.clipboard.convert({ html: promptHtml });
+                    quillEditor.setContents(delta, 'user');
+                } else {
+                    const existingHtml = typeof quillEditor.getSemanticHTML === 'function'
+                        ? quillEditor.getSemanticHTML()
+                        : quillEditor.root.innerHTML;
+                    const delta = quillEditor.clipboard.convert({ html: `${existingHtml}${promptHtml}` });
+                    quillEditor.setContents(delta, 'user');
+                }
+
+                const nextCursor = Math.max(0, quillEditor.getLength() - 1);
+                quillEditor.setSelection(nextCursor, 0, 'user');
+                syncQuillContent();
+                quillEditor.focus();
+            }
+
+            if (promptBtn && promptBox) {
+                promptBtn.addEventListener('click', () => {
+                    promptState.hasRevealedEditor = true;
+                    promptState.isPickerOpen = !promptState.isPickerOpen;
+                    renderPromptState();
+                });
+            }
+
             if (promptSelect) {
-                promptSelect.addEventListener('change', refreshPromptDisplay);
+                promptSelect.addEventListener('change', () => {
+                    promptState.hasRevealedEditor = true;
+                    promptState.isCardVisible = true;
+                    if (promptSelect.value) {
+                        promptState.isPickerOpen = false;
+                    }
+                    refreshPromptDisplay();
+                    renderPromptState();
+
+                    const selectedOption = promptSelect.options[promptSelect.selectedIndex];
+                    const selectedQuestion = selectedOption ? (selectedOption.getAttribute('data-question') || '').trim() : '';
+                    if (promptSelect.value && selectedQuestion !== '') {
+                        injectPromptQuestionToQuill(selectedQuestion);
+                    }
+                });
             }
 
             if (topicFilter && promptSelect) {
                 topicFilter.addEventListener('change', () => {
-                    const selectedTopic = topicFilter.value.toLowerCase();
-                    Array.from(promptSelect.options).forEach((opt) => {
-                        if (!opt.value) {
-                            opt.hidden = false;
-                            return;
-                        }
-                        const optTopic = (opt.getAttribute('data-topic') || '').toLowerCase();
-                        opt.hidden = selectedTopic !== '' && optTopic !== selectedTopic;
-                    });
+                    filterPromptOptions(topicFilter.value);
                 });
             }
 
             if (clearPromptBtn && promptSelect) {
                 clearPromptBtn.addEventListener('click', () => {
                     promptSelect.value = '';
+                    if (topicFilter) {
+                        topicFilter.value = '';
+                        filterPromptOptions('');
+                    }
+                    promptState.hasRevealedEditor = true;
+                    promptState.isPickerOpen = false;
+                    promptState.isCardVisible = false;
                     refreshPromptDisplay();
+                    renderPromptState();
+                    if (quillEditor) {
+                        quillEditor.focus();
+                    }
                 });
             }
 
-            // Multi-goal picker
-            const toggleGoalsBtn = document.getElementById('toggle-goals-picker');
-            const goalsPanel = document.getElementById('goals-picker-panel');
+            if (restoreGuidedBtn) {
+                restoreGuidedBtn.addEventListener('click', () => {
+                    promptState.hasRevealedEditor = true;
+                    promptState.isCardVisible = true;
+                    renderPromptState();
+                });
+            }
+
+            refreshPromptDisplay();
+            renderPromptState();
+
+            // Multi-goal dropdown counter
             const selectedCountEl = document.getElementById('selected-goals-count');
             const goalCheckboxes = document.querySelectorAll('.goal-checkbox');
-
-            if (toggleGoalsBtn && goalsPanel) {
-                toggleGoalsBtn.addEventListener('click', () => {
-                    goalsPanel.style.display = goalsPanel.style.display === 'none' ? 'block' : 'none';
-                });
-            }
 
             goalCheckboxes.forEach((cb) => {
                 cb.addEventListener('change', () => {

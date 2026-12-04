@@ -7,9 +7,11 @@ use App\Models\GoogleConnection;
 use App\Models\User;
 use GuzzleHttp\Exception\GuzzleException;
 use GuzzleHttp\Exception\RequestException;
+use GuzzleHttp\Exception\ResponseException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\AbstractProvider;
 use Laravel\Socialite\Two\InvalidStateException;
 use Laravel\Socialite\Two\User as SocialiteUser;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -24,7 +26,10 @@ class GoogleOAuthService
     {
         $this->ensureConfigured('authorization_url');
 
-        return Socialite::driver('google')
+        /** @var AbstractProvider $provider */
+        $provider = Socialite::driver('google');
+
+        return $provider
             ->scopes(['https://www.googleapis.com/auth/calendar.events'])
             ->with([
                 'access_type' => 'offline',
@@ -47,12 +52,16 @@ class GoogleOAuthService
         } catch (InvalidStateException) {
             abort(403, 'State OAuth Google tidak valid atau tidak cocok dengan sesi pengguna.');
         } catch (RequestException $exception) {
+            $httpStatus = $exception instanceof ResponseException
+                ? $exception->getResponse()->getStatusCode()
+                : null;
+
             $this->failWithWarning(
                 'Gagal memverifikasi otorisasi atau profil Google.',
                 'Komunikasi ke endpoint Google OAuth melalui Socialite mengembalikan status gagal.',
                 'token_exchange',
                 'http_error',
-                $exception->getResponse()?->getStatusCode()
+                $httpStatus
             );
         } catch (GuzzleException) {
             $this->failWithWarning(

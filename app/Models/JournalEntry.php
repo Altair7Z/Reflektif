@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 
 // Hanya field konten yang diisi penulis; kepemilikan, timestamp sistem, dan moderation_status dikelola server
 #[Fillable([
@@ -95,5 +97,87 @@ class JournalEntry extends Model
                             ->where('last_owner_opened_at', '<=', now()->subDays(30));
                     });
             });
+    }
+
+    /**
+     * Memuat daftar jurnal milik pengguna beserta filter, kandidat recall, dan statistik ringkas.
+     *
+     * @return array{
+     *     journals: LengthAwarePaginator<int, JournalEntry>,
+     *     recallEligibleJournals: Collection<int, JournalEntry>,
+     *     stats: array{total_journals: int, journals_this_month: int, active_goals: int},
+     *     recallNotificationsEnabled: bool,
+     *     filters: array<string, string>,
+     *     activeFilter: string,
+     *     searchTerm: string,
+     * }
+     */
+    public static function memberListingData(User $user, string $activeFilter = 'all', string $searchTerm = ''): array
+    {
+        $filters = [
+            'all' => 'Semua',
+            'draft' => 'Draft',
+            'private' => 'Private',
+            'community' => 'Community',
+            'public' => 'Public',
+        ];
+
+        if (! array_key_exists($activeFilter, $filters)) {
+            $activeFilter = 'all';
+        }
+
+        // Membuka daftar tidak memperbarui last_owner_opened_at
+        $journalsQuery = static::query()->where('user_id', $user->id);
+
+        if ($activeFilter === 'draft') {
+            $journalsQuery->where('status', 'draft');
+        } elseif ($activeFilter !== 'all') {
+            $journalsQuery->where('visibility', $activeFilter);
+        }
+
+        if ($searchTerm !== '') {
+            $journalsQuery->where('title', 'like', '%'.addcslashes($searchTerm, '\\%_').'%');
+        }
+
+        $journals = $journalsQuery
+            ->with(['tags', 'reflectionPrompt'])
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->paginate(10)
+            ->withQueryString();
+
+        $recallNotificationsEnabled = (bool) $user->journal_recall_notifications_enabled;
+
+        // Kepemilikan (user_id), status publikasi ('published'), dan moderasi ('visible') ditegakkan scope
+        $recallEligibleJournals = $recallNotificationsEnabled
+            ? static::query()
+                ->where('user_id', $user->id)
+                ->eligibleForRecall()
+                ->with(['tags'])
+                ->orderBy('last_owner_opened_at')
+                ->orderBy('id')
+                ->take(5)
+                ->get()
+            : collect();
+
+        $stats = [
+            'total_journals' => static::where('user_id', $user->id)->count(),
+            'journals_this_month' => static::where('user_id', $user->id)
+                ->whereBetween('created_at', [now()->startOfMonth(), now()->endOfMonth()])
+                ->count(),
+            'active_goals' => ReflectionGoal::where('user_id', $user->id)
+                ->where('status', 'active')
+                ->count(),
+        ];
+
+        return compact(
+            'journals',
+            'recallEligibleJournals',
+            'stats',
+            'recallNotificationsEnabled',
+            'filters',
+            'activeFilter',
+            'searchTerm',
+        );
     }
 }

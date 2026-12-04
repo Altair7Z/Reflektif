@@ -2,10 +2,9 @@
 
 namespace App\Support;
 
-use DOMDocument;
-use DOMElement;
-use DOMNode;
 use Illuminate\Support\Str;
+use Symfony\Component\HtmlSanitizer\HtmlSanitizer;
+use Symfony\Component\HtmlSanitizer\HtmlSanitizerConfig;
 
 class JournalContent
 {
@@ -33,82 +32,31 @@ class JournalContent
         'blockquote',
     ];
 
-    /**
-     * Elemen berbahaya yang dibuang seluruhnya beserta isinya.
-     *
-     * @var array<int, string>
-     */
-    private const array STRIP_WITH_CONTENT = [
-        'script',
-        'style',
-        'iframe',
-        'object',
-        'embed',
-        'svg',
-        'math',
-        'noscript',
-        'template',
-        'link',
-        'meta',
-        'form',
-        'input',
-        'textarea',
-        'select',
-        'button',
-        'img',
-        'video',
-        'audio',
-    ];
+    private static ?HtmlSanitizer $sanitizer = null;
 
     /**
      * Membersihkan input konten jurnal: mempertahankan teks polos apa adanya,
-     * serta mensterilkan HTML agar hanya menyimpan tag pemformatan aman tanpa atribut/script.
+     * serta mensterilkan HTML lewat Symfony HtmlSanitizer agar bebas XSS & atribut berbahaya.
      */
     public static function sanitize(?string $raw): string
     {
-        $rawText = (string) $raw;
+        // Ubah non-breaking space bawaan editor WYSIWYG menjadi spasi normal agar kata membungkus sesuai batas lebar halaman
+        $rawText = str_replace(["\u{00A0}", '&nbsp;'], ' ', (string) $raw);
         $trimmed = trim($rawText);
 
         if ($trimmed === '') {
             return '';
         }
 
-        // Jika tidak ada pola tag HTML sama sekali, pertahankan teks polos apa adanya
+        // Pertahankan teks polos tanpa tag HTML agar konten lama & plain text tidak berubah
         if (! preg_match('/<[a-zA-Z\/!][^>]*>/', $rawText)) {
             return $trimmed;
         }
 
-        $previousErrorState = libxml_use_internal_errors(true);
+        $prepared = self::normalizeQuillLists($rawText);
+        $cleanHtml = trim(str_replace(["\u{00A0}", '&nbsp;'], ' ', self::sanitizer()->sanitize($prepared)));
 
-        try {
-            $source = new DOMDocument('1.0', 'UTF-8');
-            $wrapped = '<!DOCTYPE html><html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8"></head><body>'.$rawText.'</body></html>';
-            $source->loadHTML($wrapped, LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD | LIBXML_NONET);
-
-            $output = new DOMDocument('1.0', 'UTF-8');
-            $outRoot = $output->createElement('div');
-            $output->appendChild($outRoot);
-
-            $body = $source->getElementsByTagName('body')->item(0);
-            if ($body !== null) {
-                self::appendSanitizedChildren($body, $outRoot, $output);
-            }
-
-            $cleanHtml = '';
-            foreach ($outRoot->childNodes as $child) {
-                $cleanHtml .= (string) $output->saveHTML($child);
-            }
-        } finally {
-            libxml_clear_errors();
-            libxml_use_internal_errors($previousErrorState);
-        }
-
-        $cleanHtml = trim($cleanHtml);
-        if (self::toPlainText($cleanHtml) === '') {
-            return '';
-        }
-
-        return $cleanHtml;
+        return self::toPlainText($cleanHtml) === '' ? '' : $cleanHtml;
     }
 
     /**
@@ -129,7 +77,7 @@ class JournalContent
     }
 
     /**
-     * Mengonversi konten tersimpan menjadi HTML awal untuk editor WYSIWYG.
+     * Mengonversi konten tersimpan menjadi HTML awal untuk editor Quill.
      */
     public static function toEditableHtml(?string $stored): string
     {
@@ -143,11 +91,11 @@ class JournalContent
         }
 
         $lines = preg_split("/\r\n|\r|\n/", $sanitized) ?: [$sanitized];
-        $paragraphs = array_map(function (string $line): string {
-            return trim($line) === '' ? '<p><br></p>' : '<p>'.e($line).'</p>';
-        }, $lines);
 
-        return implode('', $paragraphs);
+        return implode('', array_map(
+            static fn (string $line): string => trim($line) === '' ? '<p><br></p>' : '<p>'.e($line).'</p>',
+            $lines
+        ));
     }
 
     /**
@@ -160,18 +108,11 @@ class JournalContent
             return '';
         }
 
-        $withBreaks = preg_replace(
-            '/<\/(?:p|div|h[1-6]|li|blockquote)>|<br\s*\/?>/i',
-            "\n",
-            $text
-        ) ?? $text;
-
-        $stripped = strip_tags($withBreaks);
-        $decoded = html_entity_decode($stripped, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $withBreaks = preg_replace('/<\/(?:p|div|h[1-6]|li|blockquote)>|<br\s*\/?>/i', "\n", $text) ?? $text;
+        $decoded = html_entity_decode(strip_tags($withBreaks), ENT_QUOTES | ENT_HTML5, 'UTF-8');
         $normalized = str_replace("\u{00A0}", ' ', $decoded);
-        $normalized = preg_replace("/\n{3,}/", "\n\n", $normalized) ?? $normalized;
 
-        return trim($normalized);
+        return trim(preg_replace("/\n{3,}/", "\n\n", $normalized) ?? $normalized);
     }
 
     /**
@@ -180,115 +121,65 @@ class JournalContent
     public static function excerpt(?string $stored, int $limit = 140): string
     {
         $plain = self::toPlainText($stored);
-        $flat = preg_replace('/\s+/u', ' ', $plain) ?? $plain;
 
-        return Str::limit(trim($flat), $limit);
-    }
-
-    private static function appendSanitizedChildren(DOMNode $sourceParent, DOMNode $targetParent, DOMDocument $output): void
-    {
-        foreach ($sourceParent->childNodes as $child) {
-            if ($child->nodeType === XML_TEXT_NODE) {
-                $targetParent->appendChild($output->createTextNode((string) $child->nodeValue));
-
-                continue;
-            }
-
-            if (! $child instanceof DOMElement) {
-                continue;
-            }
-
-            $tag = strtolower($child->nodeName);
-
-            if (in_array($tag, self::STRIP_WITH_CONTENT, true)) {
-                continue;
-            }
-
-            // Browser contenteditable kerap menghasilkan <div> saat menekan Enter; normalkan ke <p> bila tidak membungkus block lain
-            if ($tag === 'div') {
-                if (self::containsBlockChild($child)) {
-                    self::appendSanitizedChildren($child, $targetParent, $output);
-                } else {
-                    $p = $output->createElement('p');
-                    self::appendSanitizedChildren($child, $p, $output);
-                    if ($p->hasChildNodes()) {
-                        $targetParent->appendChild($p);
-                    }
-                }
-
-                continue;
-            }
-
-            if ($tag === 'span') {
-                $wrapperTags = self::semanticTagsFromStyle($child->getAttribute('style'));
-                if ($wrapperTags === []) {
-                    self::appendSanitizedChildren($child, $targetParent, $output);
-                } else {
-                    $outer = $output->createElement($wrapperTags[0]);
-                    $innerMost = $outer;
-                    for ($i = 1, $count = count($wrapperTags); $i < $count; $i++) {
-                        $next = $output->createElement($wrapperTags[$i]);
-                        $innerMost->appendChild($next);
-                        $innerMost = $next;
-                    }
-                    self::appendSanitizedChildren($child, $innerMost, $output);
-                    if ($innerMost->hasChildNodes()) {
-                        $targetParent->appendChild($outer);
-                    }
-                }
-
-                continue;
-            }
-
-            if (in_array($tag, self::ALLOWED_TAGS, true)) {
-                $cleanElement = $output->createElement($tag);
-                if ($tag !== 'br') {
-                    self::appendSanitizedChildren($child, $cleanElement, $output);
-                }
-                if ($tag === 'br' || $cleanElement->hasChildNodes()) {
-                    $targetParent->appendChild($cleanElement);
-                }
-
-                continue;
-            }
-
-            // Elemen lain yang tidak berisiko dibuang tag-nya sambil menyelamatkan teks/isi aman di dalamnya
-            self::appendSanitizedChildren($child, $targetParent, $output);
-        }
-    }
-
-    private static function containsBlockChild(DOMElement $element): bool
-    {
-        foreach ($element->childNodes as $child) {
-            if ($child instanceof DOMElement && in_array(strtolower($child->nodeName), ['p', 'div', 'h1', 'h2', 'h3', 'ul', 'ol', 'blockquote'], true)) {
-                return true;
-            }
-        }
-
-        return false;
+        return Str::limit(trim(preg_replace('/\s+/u', ' ', $plain) ?? $plain), $limit);
     }
 
     /**
-     * @return array<int, string>
+     * Instance Symfony HtmlSanitizer reusable dengan whitelist tag pemformatan aman tanpa atribut.
      */
-    private static function semanticTagsFromStyle(string $style): array
+    private static function sanitizer(): HtmlSanitizer
     {
-        $normalized = strtolower($style);
-        $tags = [];
-
-        if (preg_match('/font-weight\s*:\s*(?:bold|[6-9]00)/', $normalized)) {
-            $tags[] = 'b';
-        }
-        if (preg_match('/font-style\s*:\s*italic/', $normalized)) {
-            $tags[] = 'i';
-        }
-        if (preg_match('/text-decoration[^;]*underline/', $normalized)) {
-            $tags[] = 'u';
-        }
-        if (preg_match('/text-decoration[^;]*line-through/', $normalized)) {
-            $tags[] = 's';
+        if (self::$sanitizer !== null) {
+            return self::$sanitizer;
         }
 
-        return $tags;
+        $config = (new HtmlSanitizerConfig)
+            ->withMaxInputLength(100_000)
+            ->blockElement('div')
+            ->blockElement('span')
+            ->blockElement('a');
+
+        foreach (self::ALLOWED_TAGS as $tag) {
+            $config = $config->allowElement($tag);
+        }
+
+        return self::$sanitizer = new HtmlSanitizer($config);
+    }
+
+    /**
+     * Membuang marker UI Quill (span.ql-ui) dan menormalkan <ol><li data-list="bullet"> ke <ul> semantik.
+     */
+    private static function normalizeQuillLists(string $html): string
+    {
+        $cleaned = preg_replace('/<span\b[^>]*\bql-ui\b[^>]*>.*?<\/span>/is', '', $html) ?? $html;
+
+        if (! str_contains($cleaned, 'data-list')) {
+            return $cleaned;
+        }
+
+        return preg_replace_callback('/<ol\b[^>]*>(.*?)<\/ol>/is', static function (array $olMatch): string {
+            if (! preg_match_all('/<li\b([^>]*)>(.*?)<\/li>/is', $olMatch[1], $items, PREG_SET_ORDER)) {
+                return $olMatch[0];
+            }
+
+            $result = '';
+            $currentTag = null;
+            $buffer = '';
+
+            foreach ($items as $item) {
+                $tag = preg_match('/\bdata-list\s*=\s*["\']?bullet["\']?/i', $item[1]) ? 'ul' : 'ol';
+
+                if ($currentTag !== null && $currentTag !== $tag) {
+                    $result .= "<{$currentTag}>{$buffer}</{$currentTag}>";
+                    $buffer = '';
+                }
+
+                $currentTag = $tag;
+                $buffer .= '<li>'.$item[2].'</li>';
+            }
+
+            return $currentTag !== null ? $result."<{$currentTag}>{$buffer}</{$currentTag}>" : '';
+        }, $cleaned) ?? $cleaned;
     }
 }

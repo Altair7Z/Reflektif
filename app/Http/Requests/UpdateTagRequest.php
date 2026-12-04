@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\Tag;
+use App\Services\AccountStatusService;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -11,15 +12,7 @@ class UpdateTagRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        $user = $this->user();
-
-        if ($user === null || $user->account_status !== 'active') {
-            return false;
-        }
-
-        $user->loadMissing('roles');
-
-        return $user->hasRole('admin');
+        return AccountStatusService::isActiveAdmin($this->user());
     }
 
     protected function prepareForValidation(): void

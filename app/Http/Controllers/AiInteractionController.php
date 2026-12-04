@@ -51,7 +51,7 @@ class AiInteractionController extends Controller
                 ->withInput($request->only('question'));
         }
 
-        return to_route('journals.show', $journalEntry)
+        return redirect()->route('journals.show', $journalEntry)
             ->with('success', 'Interaksi Socratic AI berhasil ditambahkan.');
     }
 }

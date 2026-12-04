@@ -60,6 +60,8 @@ Route::middleware(['auth', 'role:member'])->group(function () {
     Route::resource('journals', JournalEntryController::class)
         ->parameters(['journals' => 'journalEntry'])
         ->except(['destroy']);
+    Route::get('/journals/{journalEntry}/pdf', [JournalEntryController::class, 'exportPdf'])
+        ->name('journals.export-pdf');
     Route::patch('/journals/{journalEntry}/archive', [JournalEntryController::class, 'archive'])
         ->name('journals.archive');
     Route::patch('/journals/{journalEntry}/visibility', [JournalEntryController::class, 'updateVisibility'])

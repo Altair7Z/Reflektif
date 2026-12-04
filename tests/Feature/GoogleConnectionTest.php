@@ -147,7 +147,8 @@ class GoogleConnectionTest extends TestCase
                 'state' => 'reauth-state',
                 'code' => 'auth-code-2',
             ]))
-            ->assertRedirect(route('settings.recall.edit'));
+            ->assertRedirect(route('settings.recall.edit'))
+            ->assertSessionHas('settings_tab', 'calendar');
 
         $this->assertSame(1, GoogleConnection::where('user_id', $member->id)->count());
         $connection->refresh();
@@ -160,6 +161,23 @@ class GoogleConnectionTest extends TestCase
             ->assertViewIs('users.pengaturan-recall');
         $statusView->assertDontSee('secret-access-token-new');
         $statusView->assertDontSee('secret-refresh-token-456');
+        $statusView->assertSee("id=\"tab-calendar\" data-settings-panel=\"calendar\"\n                    style=\"display: block;\"", false);
+        $statusView->assertSee("id=\"tab-profil\" data-settings-panel=\"profil\"\n                    style=\"display: none;\"", false);
+
+        // Setelah callback sukses lalu redirect ke settings.recall.edit, tab Integrasi Calendar langsung aktif
+        $callbackFollow = $this->actingAs($member)
+            ->withSession([
+                'state' => 'state-follow-check',
+                'google_oauth_user_id' => $member->id,
+            ])
+            ->followingRedirects()
+            ->get(route('settings.google.callback', [
+                'state' => 'state-follow-check',
+                'code' => 'auth-code-3',
+            ]))
+            ->assertOk();
+        $callbackFollow->assertSee("id=\"tab-calendar\" data-settings-panel=\"calendar\"\n                    style=\"display: block;\"", false);
+        $callbackFollow->assertSee('Akun Google berhasil dihubungkan.');
     }
 
     public function test_tampered_state_or_missing_session_state_is_rejected(): void

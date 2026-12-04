@@ -32,7 +32,7 @@
 
         <div class="row g-5">
             {{-- Kolom Utama Kiri --}}
-            <div class="col-12 col-lg-8">
+            <div class="col-12 col-lg-8 min-w-0">
                 <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 border-bottom rf-border-divider pb-4 mb-4">
                     <div>
                         <h1 class="h2 fw-bold mb-1">{{ $greeting }}, {{ auth()->user()->name }}.</h1>
@@ -90,13 +90,13 @@
                                             </span>
                                         </div>
 
-                                        <h3 class="h5 fw-bold lh-sm mb-2">
+                                        <h3 class="h5 fw-bold lh-sm mb-2 rf-wrap-anywhere">
                                             <a href="{{ route('journals.show', $journal) }}" class="text-decoration-none text-dark">
                                                 {{ $journal->title }}
                                             </a>
                                         </h3>
 
-                                        <p class="rf-text-muted small lh-base mb-0">
+                                        <p class="rf-text-muted small lh-base mb-0 rf-wrap-anywhere">
                                             {{ \App\Support\JournalContent::excerpt($journal->content_encrypted, 130) }}
                                         </p>
                                     </div>

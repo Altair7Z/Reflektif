@@ -55,15 +55,6 @@
                     @error('password')
                         <div class="text-danger small mt-1" role="alert">{{ $message }}</div>
                     @enderror
-                    <div class="text-end mt-2">
-                        @if (\Illuminate\Support\Facades\Route::has('password.request'))
-                            <a class="small fw-medium rf-text-olive text-decoration-none"
-                                href="{{ route('password.request') }}">Lupa Password?</a>
-                        @else
-                            <span class="small rf-text-muted" aria-disabled="true"
-                                title="Pemulihan password belum tersedia">Lupa Password?</span>
-                        @endif
-                    </div>
                 </div>
 
                 <button type="submit" class="rf-btn-primary w-100 py-2.5 mt-2">Masuk</button>

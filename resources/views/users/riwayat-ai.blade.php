@@ -45,31 +45,10 @@
 
         <div class="row g-4">
             {{-- Daftar Riwayat Interaksi --}}
-            <div class="col-12 col-lg-8">
-                <div class="d-flex flex-column gap-3">
+            <div class="col-12 col-lg-8 min-w-0">
+                <div class="d-flex flex-column gap-3 min-w-0">
                     @forelse ($interactions as $interaction)
-                        <article class="rf-card p-4">
-                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-                                <span class="{{ $interaction->interaction_type === 'journal_recap' ? 'rf-badge-olive' : 'rf-badge-neutral' }}">
-                                    {{ $interaction->interaction_type === 'journal_recap' ? 'Ringkasan Recall' : 'AI Socratic Partner' }}
-                                </span>
-                                <span class="rf-text-subtle small">
-                                    {{ $interaction->created_at?->translatedFormat('d M Y, H.i') }}
-                                    @if ($interaction->model)
-                                        &middot; {{ $interaction->model }}
-                                    @endif
-                                </span>
-                            </div>
-
-                            @if ($interaction->question)
-                                <div class="rf-card-soft p-3 mb-3">
-                                    <div class="rf-text-subtle small mb-1">Pertanyaan Refleksi Kamu</div>
-                                    <p class="small fw-semibold mb-0">{{ $interaction->question }}</p>
-                                </div>
-                            @endif
-
-                            <div class="small lh-lg mb-0" style="white-space: pre-line;">{{ $interaction->response }}</div>
-                        </article>
+                        <x-ai-interaction-dropdown :interaction="$interaction" :open="$loop->first" variant="full" />
                     @empty
                         <div class="rf-card p-5 text-center rf-text-muted small">
                             Belum ada interaksi AI untuk jurnal ini.

@@ -96,7 +96,7 @@ class ReflectionGoalController extends Controller
             return $goal;
         });
 
-        return to_route('goals.show', $goal)
+        return redirect()->route('goals.show', $goal)
             ->with('success', 'Tujuan refleksi berhasil dibuat.');
     }
 
@@ -170,7 +170,7 @@ class ReflectionGoalController extends Controller
             }
         });
 
-        return to_route('goals.show', $reflectionGoal)
+        return redirect()->route('goals.show', $reflectionGoal)
             ->with('success', 'Tujuan refleksi berhasil diperbarui.');
     }
 
@@ -185,7 +185,7 @@ class ReflectionGoalController extends Controller
             'status' => 'archived',
         ]);
 
-        return to_route('goals.index')
+        return redirect()->route('goals.index')
             ->with('success', 'Tujuan refleksi berhasil diarsipkan.');
     }
 }

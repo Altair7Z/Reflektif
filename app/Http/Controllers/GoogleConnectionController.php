@@ -32,6 +32,7 @@ class GoogleConnectionController extends Controller
         return view('users.pengaturan-recall', [
             'user' => $user,
             'googleConnection' => $user->googleConnection,
+            'activeTab' => 'calendar',
         ]);
     }
 
@@ -49,7 +50,8 @@ class GoogleConnectionController extends Controller
         } catch (ExternalServiceException $exception) {
             $request->session()->forget(self::SESSION_USER_KEY);
 
-            return to_route('settings.recall.edit')
+            return redirect()->route('settings.recall.edit')
+                ->with('settings_tab', 'calendar')
                 ->withErrors(['google' => $exception->getMessage()]);
         }
     }
@@ -72,18 +74,21 @@ class GoogleConnectionController extends Controller
         if (! empty($validated['error']) || empty($validated['code'])) {
             $request->session()->forget('state');
 
-            return to_route('settings.recall.edit')
+            return redirect()->route('settings.recall.edit')
+                ->with('settings_tab', 'calendar')
                 ->withErrors(['google' => 'Otorisasi akun Google dibatalkan atau gagal.']);
         }
 
         try {
             $this->googleOAuthService->connectUserFromSocialite($user);
         } catch (ExternalServiceException $exception) {
-            return to_route('settings.recall.edit')
+            return redirect()->route('settings.recall.edit')
+                ->with('settings_tab', 'calendar')
                 ->withErrors(['google' => $exception->getMessage()]);
         }
 
-        return to_route('settings.recall.edit')
+        return redirect()->route('settings.recall.edit')
+            ->with('settings_tab', 'calendar')
             ->with('success', 'Akun Google berhasil dihubungkan.');
     }
 }

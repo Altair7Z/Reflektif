@@ -107,7 +107,7 @@ class AdminUserController extends Controller
             $user->roles()->sync($validated['role_ids']);
         });
 
-        return to_route('admin.users.show', $user)
+        return redirect()->route('admin.users.show', $user)
             ->with('success', 'Role pengguna berhasil diperbarui.');
     }
 }

@@ -20,7 +20,7 @@ class JournalFollowupController extends Controller
             'energy_score' => $validated['energy_score'] ?? null,
         ]);
 
-        return to_route('journals.show', $journalEntry)
+        return redirect()->route('journals.show', $journalEntry)
             ->with('success', 'Tindak lanjut jurnal berhasil ditambahkan.');
     }
 }

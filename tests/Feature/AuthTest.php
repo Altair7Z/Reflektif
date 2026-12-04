@@ -62,20 +62,61 @@ class AuthTest extends TestCase
         $this->assertDatabaseCount('roles', 3);
     }
 
-    public function test_registration_does_not_create_member_role_when_role_seeder_has_not_run(): void
+    public function test_guest_registration_auto_creates_only_member_role_without_seeder_and_reuses_it_for_multiple_users(): void
     {
-        $response = $this->post(route('register.store'), [
-            'name' => 'Tanpa Seeder',
-            'username' => 'tanpa_seeder',
-            'email' => 'noseed@example.com',
+        $this->assertDatabaseCount('roles', 0);
+
+        $firstResponse = $this->post(route('register.store'), [
+            'name' => 'Member Pertama',
+            'username' => 'member_pertama',
+            'email' => 'pertama@example.com',
+            'password' => 'SecretPass123',
+            'password_confirmation' => 'SecretPass123',
+            'account_status' => 'banned',
+            'role' => 'admin',
+        ]);
+
+        $firstResponse->assertRedirect(route('login'));
+        $firstResponse->assertSessionHas('success');
+        $this->assertGuest();
+
+        $this->assertDatabaseCount('roles', 1);
+        $this->assertDatabaseHas('roles', [
+            'name' => 'member',
+            'description' => 'Pengguna standar yang dapat menulis jurnal dan berinteraksi dalam komunitas.',
+        ]);
+        $this->assertDatabaseMissing('roles', ['name' => 'admin']);
+        $this->assertDatabaseMissing('roles', ['name' => 'moderator']);
+
+        $firstUser = User::with('roles')->where('email', 'pertama@example.com')->firstOrFail();
+        $this->assertSame('active', $firstUser->account_status);
+        $this->assertTrue($firstUser->hasRole('member'));
+        $this->assertFalse($firstUser->hasRole('admin'));
+        $this->assertFalse($firstUser->hasRole('moderator'));
+
+        // Pendaftaran user kedua tanpa seeder memakai ulang role member yang sama tanpa duplikasi
+        $secondResponse = $this->post(route('register.store'), [
+            'name' => 'Member Kedua',
+            'username' => 'member_kedua',
+            'email' => 'kedua@example.com',
             'password' => 'SecretPass123',
             'password_confirmation' => 'SecretPass123',
         ]);
 
-        $response->assertStatus(500);
-        $this->assertDatabaseCount('roles', 0);
-        $this->assertDatabaseCount('users', 0);
-        $this->assertGuest();
+        $secondResponse->assertRedirect(route('login'));
+        $this->assertDatabaseCount('roles', 1);
+        $this->assertDatabaseCount('users', 2);
+
+        $secondUser = User::with('roles')->where('email', 'kedua@example.com')->firstOrFail();
+        $this->assertSame('active', $secondUser->account_status);
+        $this->assertTrue($secondUser->hasRole('member'));
+
+        // Akun yang baru terdaftar tanpa seeder dapat langsung login dan masuk ke dashboard member
+        $this->post(route('login.store'), [
+            'email' => 'pertama@example.com',
+            'password' => 'SecretPass123',
+        ])->assertRedirect(route('dashboard'));
+        $this->get(route('dashboard'))->assertOk();
     }
 
     public function test_registration_rejects_invalid_duplicate_or_unconfirmed_inputs(): void

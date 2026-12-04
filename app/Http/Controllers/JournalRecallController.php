@@ -59,7 +59,7 @@ class JournalRecallController extends Controller
             return back()->withErrors(['ai' => $exception->getMessage()]);
         }
 
-        return to_route('journals.show', $journalEntry)
+        return redirect()->route('journals.show', $journalEntry)
             ->with('success', 'Ringkasan refleksi AI berhasil dibuat.');
     }
 }

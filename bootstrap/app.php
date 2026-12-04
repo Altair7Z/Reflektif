@@ -6,7 +6,6 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Route;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -21,13 +20,13 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->redirectUsersTo(function (Request $request): string {
             $user = $request->user();
+            $statusService = app(AccountStatusService::class);
 
             if ($user !== null) {
                 if ($user->exists) {
                     $user->refresh();
                 }
 
-                $statusService = app(AccountStatusService::class);
                 if (! $statusService->evaluateAndSyncStatus($user)) {
                     $statusService->invalidateSession($request);
 
@@ -35,21 +34,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 }
             }
 
-            $user?->loadMissing('roles');
-
-            if ($user?->hasRole('admin')) {
-                return route('admin.dashboard');
-            }
-
-            if ($user?->hasRole('moderator') && Route::has('moderation.reports.index')) {
-                return route('moderation.reports.index');
-            }
-
-            if ($user?->hasRole('member')) {
-                return route('dashboard');
-            }
-
-            return route('home');
+            return $statusService->defaultRedirectUrlForUser($user);
         });
     })
     ->withExceptions(function (Exceptions $exceptions): void {

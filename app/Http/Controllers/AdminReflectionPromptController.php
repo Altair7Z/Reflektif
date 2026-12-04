@@ -78,7 +78,7 @@ class AdminReflectionPromptController extends Controller
             'is_active' => array_key_exists('is_active', $validated) ? (bool) $validated['is_active'] : true,
         ]);
 
-        return to_route('admin.prompts.index')
+        return redirect()->route('admin.prompts.index')
             ->with('success', 'Prompt refleksi berhasil ditambahkan.');
     }
 
@@ -109,7 +109,7 @@ class AdminReflectionPromptController extends Controller
             $reflectionPrompt->update($validated);
         }
 
-        return to_route('admin.prompts.index')
+        return redirect()->route('admin.prompts.index')
             ->with('success', 'Prompt refleksi berhasil diperbarui.');
     }
 
@@ -124,7 +124,7 @@ class AdminReflectionPromptController extends Controller
             'is_active' => false,
         ]);
 
-        return to_route('admin.prompts.index')
+        return redirect()->route('admin.prompts.index')
             ->with('success', 'Prompt refleksi berhasil dinonaktifkan.');
     }
 
@@ -136,13 +136,13 @@ class AdminReflectionPromptController extends Controller
         abort_if($request->user()?->account_status !== 'active', 403);
 
         if ($reflectionPrompt->is_active || $reflectionPrompt->journalEntries()->exists()) {
-            return to_route('admin.prompts.index')
+            return redirect()->route('admin.prompts.index')
                 ->withErrors(['prompt' => 'Hanya prompt nonaktif yang belum dipakai jurnal yang dapat dihapus.']);
         }
 
         $reflectionPrompt->delete();
 
-        return to_route('admin.prompts.index')
+        return redirect()->route('admin.prompts.index')
             ->with('success', 'Prompt nonaktif yang belum terpakai berhasil dihapus.');
     }
 }

@@ -134,6 +134,15 @@ a:hover {
     background-color: var(--rf-surface);
     border: 1px solid var(--rf-border);
     border-radius: 12px;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.rf-wrap-anywhere {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    word-break: break-word;
 }
 
 .rf-card-soft {
@@ -335,6 +344,16 @@ a:hover {
     padding: 0.55rem 0.85rem;
 }
 
+select.form-select.rf-input {
+    padding-right: 2.25rem;
+    background-position: right 0.75rem center;
+}
+
+select.form-select-sm.rf-input {
+    padding: 0.25rem 2rem 0.25rem 0.65rem;
+    background-position: right 0.55rem center;
+}
+
 .rf-input:focus {
     background-color: var(--rf-surface);
     border-color: var(--rf-olive);
@@ -493,24 +512,80 @@ div.dt-container input.form-control {
     font-weight: 600;
 }
 
-/* Rich Text WYSIWYG Editor & Tampilan Baca Jurnal */
-.rf-rich-editor {
+/* Rich Text Quill Editor & Tampilan Baca Jurnal */
+.rf-quill-wrap {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.rf-quill-wrap .ql-toolbar.ql-snow {
+    background-color: var(--rf-surface-soft);
+    border: 1px solid var(--rf-border);
+    border-radius: 12px 12px 0 0;
+    font-family: inherit;
+    padding: 0.45rem 0.65rem;
+}
+
+.rf-quill-wrap .ql-container.ql-snow {
+    background-color: var(--rf-surface);
+    border: 1px solid var(--rf-border);
+    border-top: 0;
+    border-radius: 0 0 12px 12px;
+    font-family: inherit;
+    font-size: 1rem;
+}
+
+.rf-quill-wrap .ql-editor {
     min-height: 17rem;
-    outline: none;
+    max-width: 100%;
+    padding: 1rem 1.15rem;
     color: var(--rf-text);
     font-size: 1rem;
     line-height: 1.75;
+    overflow-wrap: anywhere;
     word-break: break-word;
-    cursor: text;
 }
 
-.rf-rich-editor:empty::before {
-    content: attr(data-placeholder);
+.rf-rich-content {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.rf-rich-content * {
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.rf-quill-wrap .ql-editor.ql-blank::before {
     color: var(--rf-subtle);
-    pointer-events: none;
+    font-style: normal;
+    left: 1.15rem;
+    right: 1.15rem;
 }
 
-.rf-rich-editor h1,
+.rf-quill-wrap .ql-snow.ql-toolbar button:hover,
+.rf-quill-wrap .ql-snow.ql-toolbar button:focus-visible,
+.rf-quill-wrap .ql-snow.ql-toolbar button.ql-active {
+    color: var(--rf-olive-dark);
+}
+
+.rf-quill-wrap .ql-snow.ql-toolbar button:hover .ql-stroke,
+.rf-quill-wrap .ql-snow.ql-toolbar button:focus-visible .ql-stroke,
+.rf-quill-wrap .ql-snow.ql-toolbar button.ql-active .ql-stroke {
+    stroke: var(--rf-olive-dark);
+}
+
+.rf-quill-wrap .ql-snow.ql-toolbar button:hover .ql-fill,
+.rf-quill-wrap .ql-snow.ql-toolbar button:focus-visible .ql-fill,
+.rf-quill-wrap .ql-snow.ql-toolbar button.ql-active .ql-fill {
+    fill: var(--rf-olive-dark);
+}
+
+.rf-quill-wrap .ql-editor h1,
 .rf-rich-content h1 {
     font-size: 1.65rem;
     font-weight: 700;
@@ -520,7 +595,7 @@ div.dt-container input.form-control {
     color: var(--rf-text);
 }
 
-.rf-rich-editor h2,
+.rf-quill-wrap .ql-editor h2,
 .rf-rich-content h2 {
     font-size: 1.35rem;
     font-weight: 700;
@@ -530,7 +605,7 @@ div.dt-container input.form-control {
     color: var(--rf-text);
 }
 
-.rf-rich-editor h3,
+.rf-quill-wrap .ql-editor h3,
 .rf-rich-content h3 {
     font-size: 1.125rem;
     font-weight: 700;
@@ -540,25 +615,30 @@ div.dt-container input.form-control {
     color: var(--rf-text);
 }
 
-.rf-rich-editor p,
+.rf-quill-wrap .ql-editor > :first-child,
+.rf-rich-content > :first-child {
+    margin-top: 0;
+}
+
+.rf-quill-wrap .ql-editor p,
 .rf-rich-content p {
     margin-bottom: 0.85rem;
 }
 
-.rf-rich-editor p:last-child,
+.rf-quill-wrap .ql-editor p:last-child,
 .rf-rich-content p:last-child {
     margin-bottom: 0;
 }
 
-.rf-rich-editor ul,
-.rf-rich-editor ol,
+.rf-quill-wrap .ql-editor ul,
+.rf-quill-wrap .ql-editor ol,
 .rf-rich-content ul,
 .rf-rich-content ol {
     padding-left: 1.5rem;
     margin-bottom: 0.85rem;
 }
 
-.rf-rich-editor blockquote,
+.rf-quill-wrap .ql-editor blockquote,
 .rf-rich-content blockquote {
     border-left: 3px solid var(--rf-olive);
     padding: 0.35rem 0 0.35rem 1rem;
@@ -568,19 +648,199 @@ div.dt-container input.form-control {
     border-radius: 0 8px 8px 0;
 }
 
-.rf-rich-toolbar .rf-format-btn {
+/* Tautan Profil Navbar */
+.rf-navbar-profile {
     color: var(--rf-text);
-    border-radius: 6px;
-    padding: 0.25rem 0.55rem;
-    font-size: 0.85rem;
-    line-height: 1.2;
+    padding: 0.25rem 0.5rem;
+    border-radius: 8px;
+    transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.rf-rich-toolbar .rf-format-btn:hover {
-    background-color: var(--rf-surface-muted);
-}
-
-.rf-rich-toolbar .rf-format-btn.active {
-    background-color: var(--rf-olive-soft);
+.rf-navbar-profile:hover {
+    background-color: var(--rf-surface-soft);
     color: var(--rf-olive-dark);
+}
+
+.rf-navbar-profile.active {
+    background-color: var(--rf-surface-soft);
+    color: var(--rf-olive);
+}
+
+/* Output AI WYSIWYG, Dropdown Riwayat, dan Proteksi Overflow Card */
+.rf-ai-card {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+}
+
+.rf-ai-dropdown {
+    display: block;
+}
+
+summary.rf-ai-dropdown-trigger {
+    list-style: none;
+    cursor: pointer;
+    user-select: none;
+    min-width: 0;
+    transition: background-color 0.15s ease;
+}
+
+summary.rf-ai-dropdown-trigger::-webkit-details-marker {
+    display: none;
+}
+
+summary.rf-ai-dropdown-trigger::marker {
+    content: '';
+}
+
+summary.rf-ai-dropdown-trigger:hover {
+    background-color: var(--rf-surface-soft);
+}
+
+details.rf-ai-dropdown[open] > summary.rf-ai-dropdown-trigger {
+    border-bottom: 1px solid var(--rf-border);
+}
+
+.rf-ai-chevron {
+    transition: transform 0.2s ease;
+    flex-shrink: 0;
+    color: var(--rf-muted);
+}
+
+details.rf-ai-dropdown[open] .rf-ai-chevron {
+    transform: rotate(180deg);
+}
+
+.rf-ai-question,
+.rf-ai-summary-text {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.rf-ai-content {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    color: var(--rf-text);
+}
+
+.rf-ai-content * {
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.rf-ai-content h1 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.35;
+    margin: 0.75rem 0 0.4rem;
+    color: var(--rf-text);
+}
+
+.rf-ai-content h2 {
+    font-size: 0.975rem;
+    font-weight: 700;
+    line-height: 1.35;
+    margin: 0.7rem 0 0.35rem;
+    color: var(--rf-text);
+}
+
+.rf-ai-content h3,
+.rf-ai-content h4,
+.rf-ai-content h5,
+.rf-ai-content h6 {
+    font-size: 0.9rem;
+    font-weight: 700;
+    line-height: 1.4;
+    margin: 0.6rem 0 0.3rem;
+    color: var(--rf-text);
+}
+
+.rf-ai-content > :first-child {
+    margin-top: 0;
+}
+
+.rf-ai-content p {
+    margin-bottom: 0.65rem;
+}
+
+.rf-ai-content > :last-child,
+.rf-ai-content p:last-child {
+    margin-bottom: 0;
+}
+
+.rf-ai-content ul,
+.rf-ai-content ol {
+    padding-left: 1.25rem;
+    margin-bottom: 0.65rem;
+}
+
+.rf-ai-content li + li {
+    margin-top: 0.25rem;
+}
+
+.rf-ai-content blockquote {
+    border-left: 3px solid var(--rf-olive);
+    padding: 0.35rem 0.75rem;
+    margin: 0.65rem 0;
+    color: var(--rf-muted);
+    background-color: var(--rf-surface-soft);
+    border-radius: 0 8px 8px 0;
+}
+
+.rf-ai-content code {
+    background-color: var(--rf-surface-muted);
+    padding: 0.1rem 0.35rem;
+    border-radius: 4px;
+    font-size: 0.85em;
+    white-space: break-spaces;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.rf-ai-content pre {
+    background-color: var(--rf-surface-muted);
+    padding: 0.75rem;
+    border-radius: 8px;
+    max-width: 100%;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    margin: 0.65rem 0;
+}
+
+.rf-ai-content pre code {
+    background-color: transparent;
+    padding: 0;
+}
+
+.rf-ai-content hr {
+    border: 0;
+    border-top: 1px solid var(--rf-border);
+    margin: 0.75rem 0;
+}
+
+.rf-ai-content table {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+    margin: 0.65rem 0;
+    font-size: 0.82rem;
+}
+
+.rf-ai-content th,
+.rf-ai-content td {
+    border: 1px solid var(--rf-border);
+    padding: 0.35rem 0.55rem;
+    text-align: left;
+}
+
+.rf-ai-content th {
+    background-color: var(--rf-surface-soft);
+    font-weight: 600;
 }

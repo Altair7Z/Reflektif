@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Services\AccountStatusService;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -9,15 +10,7 @@ class StoreTagRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        $user = $this->user();
-
-        if ($user === null || $user->account_status !== 'active') {
-            return false;
-        }
-
-        $user->loadMissing('roles');
-
-        return $user->hasRole('admin');
+        return AccountStatusService::isActiveAdmin($this->user());
     }
 
     protected function prepareForValidation(): void

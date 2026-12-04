@@ -64,18 +64,18 @@ class ModerationActionController extends Controller
         );
 
         if ($action->report_id !== null) {
-            return to_route('moderation.reports.show', $action->report_id)
+            return redirect()->route('moderation.reports.show', $action->report_id)
                 ->with('success', 'Tindakan moderasi berhasil diterapkan dan dicatat.');
         }
 
         if ($action->target_user_id !== null
             && $request->user()->hasRole('admin')
             && $request->input('redirect_to') === 'admin.users.show') {
-            return to_route('admin.users.show', $action->target_user_id)
+            return redirect()->route('admin.users.show', $action->target_user_id)
                 ->with('success', 'Tindakan moderasi berhasil diterapkan dan dicatat.');
         }
 
-        return to_route('moderation.actions.index')
+        return redirect()->route('moderation.actions.index')
             ->with('success', 'Tindakan moderasi berhasil diterapkan dan dicatat.');
     }
 }
